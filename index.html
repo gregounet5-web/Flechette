@@ -1,5 +1,5 @@
 <!DOCTYPE html><html lang="fr" data-theme="dark"><head><meta charset="utf-8"><title>Fléchettes Quest</title>
-<meta name="claude:search" content="Application de fléchettes pour téléphone avec connexion Bluetooth à la cible Granboard 3s. 17 jeux : X01, Cricket, Cut-Throat, Killer, Golf, Morpion, Fives, Bob’s 27 et d’autres. Décor de quête fantastique (collines, château, fées lumineuses), musique d’ambiance, bruitages d’aventure, dragons, gemmes et confettis. Personnalisation : l’utilisateur importe son propre fond d’écran, sa musique et ses sons depuis son téléphone. Paramètres : taille et police du texte, couleurs, opacité, volume, animations. Fond d’écran, musique et bruitages réglables séparément pour chaque jeu. Profils de joueurs enregistrés avec photo et nom, menu déroulant des jeux. Écran de jeu : trois fléchettes avec le score de chaque lancer, historique des tours et aide à la finition au X01, nombre de tours réglable. Titre modifiable, changement de joueur par le bouton de la cible ou du téléphone, gestion des fléchettes ratées. Musiques choisies en boucle dans le menu et les jeux, meilleure et pire fléchette, icônes transparentes sur le fond d’écran.">
+<meta name="claude:search" content="Application de fléchettes pour téléphone avec connexion Bluetooth à la cible Granboard 3s. 17 jeux : X01, Cricket, Cut-Throat, Killer, Golf, Morpion, Fives, Bob’s 27 et d’autres. Décor de quête fantastique (collines, château, fées lumineuses), musique d’ambiance, bruitages d’aventure, dragons, gemmes et confettis. Personnalisation : l’utilisateur importe son propre fond d’écran, sa musique et ses sons depuis son téléphone. Paramètres : taille et police du texte, couleurs, opacité, volume, animations. Fond d’écran, musique et bruitages réglables séparément pour chaque jeu. Profils de joueurs enregistrés avec photo et nom, menu déroulant des jeux. Écran de jeu : trois fléchettes avec le score de chaque lancer, historique des tours et aide à la finition au X01, nombre de tours réglable. Titre modifiable, changement de joueur par le bouton de la cible ou du téléphone, gestion des fléchettes ratées, apprentissage de la cible sécurisé. Musiques choisies en boucle dans le menu et les jeux, meilleure et pire fléchette, icônes transparentes sur le fond d’écran.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1020"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png">
@@ -90,14 +90,15 @@ h1{color:#ffd23f;background:none;-webkit-text-fill-color:#ffd23f;text-shadow:0 2
 <div id="bw"></div>
 <svg id="bd" class="hide" viewBox="-200 -200 400 400"></svg>
 <div class="row"><button id="un">↩︎ Annuler</button><button id="ms">Raté</button><button id="nx">Suivant ⏭</button><button id="tg">🎯</button><button id="mn">☰</button></div>
+<div id="rx" style="font-size:12px;color:var(--mu);margin-top:6px;text-align:center"></div>
 </section>
 <section id="calp" class="hide"><h2>Calibration</h2><p>Lance une fléchette dans :</p>
-<div style="font-size:34px;font-weight:800;color:var(--ac)" id="ct"></div><small id="cc"></small>
+<div style="font-size:34px;font-weight:800;color:var(--ac)" id="ct"></div><small id="cc"></small><div id="cr2" style="margin:10px 0;min-height:44px"></div>
 <div class="row"><button id="cs">Passer</button><button id="cx">Terminer</button></div></section>
 <section id="pf" class="hide"><h2 style="text-align:center">👤 Joueur</h2><label id="pa" for="pi">📷</label><input type="file" id="pi" accept="image/*" hidden>
 <input id="pn" placeholder="Nom du joueur" maxlength="20"><button class="go" id="ps">Enregistrer</button><button style="width:100%;margin-top:8px" id="pd">🗑 Supprimer</button><button style="width:100%;margin-top:8px" id="pc">Annuler</button></section>
 <section id="cu" class="hide"><h2>⚙️ Paramètres</h2><small>Tes fichiers restent sur ton téléphone : rien n’est envoyé. Si le navigateur bloque le stockage, ils ne sont gardés que pour la session.</small>
-<div id="cus"></div><h3>🎨 Fichiers perso</h3><label>Réglages pour :<select id="scp"></select></label><small>Menu principal : réglages du menu. Chaque jeu a les siens ; sans réglage propre, le menu ou le jeu utilise « Tous les jeux » (indiqué « commun »).</small><div id="cul"></div><button style="width:100%;margin-top:12px" id="cbl">🎯 Apprendre le bull et le bouton de la cible (3 étapes)</button><button class="go" id="cb">Retour</button><button style="width:100%;margin-top:8px" id="cr">Tout réinitialiser</button></section>
+<div id="cus"></div><h3>🎨 Fichiers perso</h3><label>Réglages pour :<select id="scp"></select></label><small>Menu principal : réglages du menu. Chaque jeu a les siens ; sans réglage propre, le menu ou le jeu utilise « Tous les jeux » (indiqué « commun »).</small><div id="cul"></div><button style="width:100%;margin-top:12px" id="cbl">🎯 Apprendre le bull et le bouton de la cible (3 étapes)</button><button style="width:100%;margin-top:8px" id="cbx">🧹 Effacer l’apprentissage de la cible</button><button class="go" id="cb">Retour</button><button style="width:100%;margin-top:8px" id="cr">Tout réinitialiser</button></section>
 <div id="fx"></div><canvas id="cv"></canvas><div id="toast" class="hide"></div>
 <script>
 let $=s=>document.querySelector(s),ORD=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5],CK=[20,19,18,17,16,15,25];
@@ -136,7 +137,7 @@ function confetti(){const cv=$("#cv"),x=cv.getContext("2d");cv.width=innerWidth;
 function toast(t){const e=$("#toast");e.textContent=t;e.classList.remove("hide");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.add("hide"),3500)}
 const lab=(n,m)=>n==0?"Raté":n==25?(m==2?"Bull double":"Bull"):["","S","D","T"][m]+n;
 function mk(name){const p={n:name};if(G=="x01")p.score=+$("#st").value;if(CR(G)){p.m={};CK.forEach(k=>p.m[k]=0);p.pts=0}if(G=="atc"||G=="atcd")p.t=0;if(G=="elim")p.life=3;if(["shanghai","countup","halveit","baseball","golf","chicago"].includes(G))p.pts=0;if(G=="bobs27"){p.pts=27;p.life=1}if(G=="killer"){p.life=3;p.k=0}return p}
-$("#play").onclick=()=>{const sel=SELP.map(id=>PL.find(p=>p.id==id)).filter(Boolean).slice(0,6),ns=sel.map(p=>p.name);if(!ns.length)return toast("Choisis ou ajoute au moins un joueur (➕).");
+$("#play").onclick=()=>{cal=null;const sel=SELP.map(id=>PL.find(p=>p.id==id)).filter(Boolean).slice(0,6),ns=sel.map(p=>p.name);if(!ns.length)return toast("Choisis ou ajoute au moins un joueur (➕).");
  CK=G=="randcr"?[...Array(20)].map((_,i)=>i+1).sort(()=>Math.random()-.5).slice(0,6).sort((a,b)=>b-a).concat(25):[20,19,18,17,16,15,25];S={g:G,pl:ns.map(mk),cur:0,round:1,d:[],tt:0,dbl:$("#dbl").checked,lim:+$("#rl").value||0,over:0};S.ts=S.pl[0].score;H=[];lock=false;$("#menu").classList.add("hide");$("#game").classList.remove("hide");if(G=="killer"){const pl=[...Array(20)].map((_,i)=>i+1).sort(()=>Math.random()-.5);S.pl.forEach((p,i)=>p.num=pl[i])}if(G=="tictactoe"){while(S.pl.length<2)S.pl.push(mk("Joueur 2"));S.pl.length=2;S.pl.forEach((p,i)=>p.sym=["❌","⭕"][i]);S.grid=[...Array(20)].map((_,i)=>i+1).sort(()=>Math.random()-.5).slice(0,9);S.own=Array(9).fill(-1)}$("#bd").classList.add("hide");S.pl.forEach((p,i)=>p.pid=sel[i]?sel[i].id:"");refreshBg();syncMusic();render();fx("C’est parti !")};
 function total(p){if(p.life===0)return"☠️";const g=S.g;return g=="x01"?p.score:g=="atc"||g=="atcd"?(p.t>=21?"🏆":p.t<20?p.t+1:"Bull"):g=="killer"?(p.k?"❤️".repeat(p.life):"N°"+p.num):g=="elim"?"❤️".repeat(p.life):g=="tictactoe"?p.sym:p.pts}
 function info(){const g=S.g,r=S.round,L=S.lim||{shanghai:7,countup:8,halveit:7,baseball:9,golf:18,bobs27:21,chicago:11}[g];let t=L?` · tour ${Math.min(r,L)}/${L}`:` · tour ${r}`;if(g=="halveit")t+=" · cible "+(HT[r-1]==25?"Bull":HT[r-1]);if(g=="shanghai"||g=="baseball")t+=" · "+r;if(g=="chicago")t+=" · "+(r+1);if(g=="golf")t+=" · trou "+r;if(g=="bobs27")t+=" · D"+(r<=20?r:"Bull");if(g=="elim")t+=" · à battre : "+(S.prev||0);return t}
@@ -188,6 +189,8 @@ $("#mn").onclick=()=>{$("#game").classList.add("hide");$("#menu").classList.remo
 const SV="442f1570-8a00-9a28-cbe1-e1d4212d53eb";
 const GBM={"V.0":[25,1],"4.0":[25,2],OUT:[0,0]};
 "2.3 2.4 2.5 2.6|W.1 W.0 W.2 V.2|U.1 U.0 U.2 V.4|0.1 0.3 0.5 0.6|5.1 5.2 5.4 4.6|1.0 1.1 1.3 4.4|11.1 11.2 11.4 V.6|6.2 6.4 6.5 6.6|W.3 W.4 W.5 W.6|2.0 2.1 2.2 4.3|U.3 U.4 U.5 U.6|5.0 5.3 5.5 5.6|0.0 0.2 0.4 4.5|10.3 10.4 10.5 10.6|3.0 3.1 3.2 4.2|11.0 11.3 11.5 11.6|10.1 10.0 10.2 V.3|1.2 1.4 1.5 1.6|6.1 6.0 6.3 V.5|3.3 3.4 3.5 3.6".split("|").forEach((s,i)=>s.split(" ").forEach((c,j)=>GBM[c]=[i+1,[1,3,1,2][j]]));
+healMAP();
+function healMAP(){let ch=0;for(const hx of Object.keys(MAP)){const s=(hx.match(/../g)||[]).map(b=>String.fromCharCode(parseInt(b,16))).join("").replace(/@[\s\S]*$/,""),f=MAP[hx];if(!/^([0-9A-Za-z]{1,2}\.\d|BTN|OUT)$/.test(s)||(GBM[s]&&!(f&&f[2]))){delete MAP[hx];ch++}}if(ch)try{localStorage.setItem("gb",JSON.stringify(MAP))}catch(e){}}
 const bl=m=>{const p=$("#bl");p.textContent=(new Date().toLocaleTimeString()+" "+m+"\n"+p.textContent).slice(0,900)};
 $("#bt").onclick=async()=>{try{if(!navigator.bluetooth)return bl("❌ Web Bluetooth indisponible"),toast("Bluetooth web indisponible : utilise Chrome sur Android (ou l’app Bluefy sur iPhone : Safari ne le permet pas).");
  const pp=document.permissionsPolicy||document.featurePolicy;if(pp&&pp.allowsFeature&&!pp.allowsFeature("bluetooth"))return bl("❌ Bluetooth bloqué dans cet aperçu"),toast("Le Bluetooth est bloqué dans cet aperçu : ouvre le lien directement dans Chrome.");bl("Recherche… choisis la GRANBOARD dans la liste");
@@ -195,17 +198,29 @@ $("#bt").onclick=async()=>{try{if(!navigator.bluetooth)return bl("❌ Web Blueto
  for(const s of await srv.getPrimaryServices()){bl("Service "+s.uuid.slice(0,8));for(const c of await s.getCharacteristics())if(c.properties.notify){await c.startNotifications();c.addEventListener("characteristicvaluechanged",onBle);n++;bl("Écoute "+c.uuid.slice(0,8))}}
  dev.addEventListener("gattserverdisconnected",()=>{$("#ble").textContent="Cible : déconnectée";bl("Déconnectée")});
  $("#ble").textContent=n?`Cible connectée : ${dev.name||"?"} ✔ lance une fléchette !`:"Connecté, mais aucun canal d’écoute trouvé";if(n)toast("Cible connectée ✔");else bl("⚠️ aucun canal d’écoute")}catch(e){bl("❌ "+e.name+" : "+e.message);toast(e.name=="NotFoundError"?"Aucune cible choisie ou trouvée. Allume la Granboard, ferme l’app officielle GRANBOARD, active Bluetooth + localisation, puis réessaie.":e.name=="NetworkError"?"Connexion refusée : ferme l’app GRANBOARD officielle (la cible ne parle qu’à une seule appli), éteins/rallume la cible et réessaie.":"Connexion impossible : "+e.message)}};
-function onBle(e){const v=e.target.value,u=new Uint8Array(v.buffer,v.byteOffset,v.byteLength),s=String.fromCharCode(...u).replace(/@[\s\S]*$/,""),hx=[...u].map(b=>b.toString(16).padStart(2,"0")).join("");bl("Reçu : "+s);
- if(cal){MAP[hx]=CL()[cal.i];calNext();return}
- const k=MAP[hx]||GBM[s];if(s=="BTN"||(k&&k[0]=="btn")){if(S&&!S.over){lock=false;nxt()}return}
+function onBle(e){const v=e.target.value,u=new Uint8Array(v.buffer,v.byteOffset,v.byteLength),s=String.fromCharCode(...u).replace(/@[\s\S]*$/,""),hx=[...u].map(b=>b.toString(16).padStart(2,"0")).join(""),ok=/^([0-9A-Za-z]{1,2}\.\d|BTN|OUT)$/.test(s),g=GBM[s];bl("Reçu : "+s);
+ if(cal)return calHit(s,hx,ok,g);
+ const f=ok&&MAP[hx],k=f&&f[2]?f:g||f||null,rx=$("#rx");
+ if(rx)rx.textContent="Cible : "+s+" → "+(s=="BTN"||(k&&k[0]=="btn")?"bouton":k?lab(k[0],k[1]):"inconnu (ignoré)");
+ if(s=="BTN"||(k&&k[0]=="btn")){if(S&&!S.over){lock=false;nxt()}return}
  if(s=="OUT"&&!ST.miss)return;
- if(k)press(k[0],k[1]);else toast("Code inconnu : "+s)}
+ if(k)press(k[0],k[1]);else if(ok)toast("Code inconnu : "+s)}
+function calHit(s,hx,ok,g){const t=CL()[cal.i],r=$("#cr2"),nm=g?lab(g[0],g[1]):s;
+ if(!ok){r.textContent="Signal ignoré : "+s+" (ce n’est pas un lancer)";return}
+ if(!cal.L){MAP[hx]=[t[0],t[1],1];r.textContent="✔ Appris : "+s;return calNext()}
+ if(t[0]=="btn"){if(s=="BTN"||(g&&g[0]=="btn")){r.textContent="✔ Bouton déjà reconnu";return calNext()}
+  if(g||s=="OUT"){r.textContent="❌ Ce signal est un lancer ("+nm+"). Appuie sur le BOUTON de la cible.";return}
+  MAP[hx]=t;r.textContent="✔ Bouton appris ("+s+")";return calNext()}
+ if(g&&g[0]==t[0]&&g[1]==t[1]){r.textContent="✔ Déjà reconnu ("+s+")";return calNext()}
+ if(g||s=="BTN"||s=="OUT"){r.textContent="❌ Ce signal correspond à « "+nm+" ». Vise "+(t[1]==2?"le centre ROUGE":"l’anneau VERT")+".";return}
+ MAP[hx]=t;r.textContent="✔ Appris : "+s;calNext()}
 const CAL=[];for(let n=1;n<=20;n++)[1,2,3].forEach(m=>CAL.push([n,m]));CAL.push([25,1],[25,2]);
 const CL=()=>cal.L||CAL,calShow=()=>{const k=CL()[cal.i];$("#ct").textContent=k[0]=="btn"?"Appuie sur le BOUTON de la cible (changement de joueur)":k[0]==25?(k[1]==2?"Centre ROUGE (50)":"Anneau VERT (25)"):lab(...k).replace(/^S(\d)/,"Simple $1").replace(/^D(\d)/,"Double $1").replace(/^T(\d)/,"Triple $1");$("#cc").textContent=`${cal.i+1} / ${CL().length}`};
 function calNext(){try{localStorage.setItem("gb",JSON.stringify(MAP))}catch(e){}beep(700);if(++cal.i>=CL().length)calEnd();else calShow()}
 function calEnd(){const g=cal&&cal.g;cal=null;$("#calp").classList.add("hide");$(g?"#game":"#menu").classList.remove("hide");toast("Calibration enregistrée ✔")}
 $("#cal").onclick=()=>{cal={i:0};$("#menu").classList.add("hide");$("#calp").classList.remove("hide");calShow();if(!$("#ble").textContent.includes("connectée :"))toast("Connecte d’abord la cible.")};
 $("#cbl").onclick=()=>{cal={i:0,g:!!S,L:[[25,1],[25,2],["btn",0]]};$("#cu").classList.add("hide");$("#menu").classList.add("hide");$("#game").classList.add("hide");$("#calp").classList.remove("hide");calShow();if(!$("#ble").textContent.includes("connectée :"))toast("Connecte d’abord la cible.")};
+$("#cbx").onclick=()=>{MAP={};try{localStorage.removeItem("gb")}catch(e){}toast("Apprentissage effacé : la cible utilise la table d’origine.")};
 $("#cs").onclick=()=>{calNext()};$("#cx").onclick=calEnd;
 const SL=[["bg","Fond d’écran (image)","image/*"],["music","Musique d’ambiance","audio/*"],["dart","Son de chaque fléchette","audio/*"],["bull","Son du bull","audio/*"],["t180","Son du 180","audio/*"],["win","Son de victoire","audio/*"],["bust","Son de bust / échec","audio/*"],["start","Son de début de partie","audio/*"],["miss","Son de raté","audio/*"],["click","Son des boutons","audio/*"]];
 let DB=null,CU={};
