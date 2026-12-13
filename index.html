@@ -199,18 +199,23 @@ Object.keys(GBM).forEach(c=>{const d=c.replace(/^U/,"7").replace(/^V/,"8").repla
 healMAP();
 function healMAP(){let ch=0;for(const hx of Object.keys(MAP)){const s=(hx.match(/../g)||[]).map(b=>String.fromCharCode(parseInt(b,16))).join("").replace(/@[\s\S]*$/,""),f=MAP[hx];if(!/^([0-9A-Za-z]{1,2}\.\d|BTN|OUT)$/.test(s)||(GBM[s]&&!(f&&f[2]))){delete MAP[hx];ch++}}if(ch)try{localStorage.setItem("gb",JSON.stringify(MAP))}catch(e){}}
 const bl=m=>{const p=$("#bl");p.textContent=(new Date().toLocaleTimeString()+" "+m+"\n"+p.textContent).slice(0,900);const j=$("#tj");if(j)j.textContent=p.textContent};
-let BD=null,RR=false;
+let BD=null,RR=false,AT=null,RCT=0,CB=false;
 const BC=[];
-async function attach(dev){if(dev.gatt.connected){RR=true;dev.gatt.disconnect();await new Promise(r=>setTimeout(r,600));RR=false}const srv=await dev.gatt.connect();let n=0,w=null;BC.length=0;for(const s of await srv.getPrimaryServices())for(const c of await s.getCharacteristics()){const p=c.properties,pr=["read","write","writeWithoutResponse","notify","indicate"].filter(x=>p[x]).join("+");bl("Canal "+c.uuid.slice(0,8)+" : "+pr);BC.push(c);if(p.notify||p.indicate){try{await c.startNotifications();c.removeEventListener("characteristicvaluechanged",onBle);c.addEventListener("characteristicvaluechanged",onBle);n++;bl("Écoute "+c.uuid.slice(0,8)+" ✔")}catch(e){bl("❌ Écoute "+c.uuid.slice(0,8)+" : "+e.message)}}else if(p.write||p.writeWithoutResponse)w=c}
- if(w)try{const z=new Uint8Array(20);await(w.properties.writeWithoutResponse&&w.writeValueWithoutResponse?w.writeValueWithoutResponse(z):w.writeValue(z));bl("Écriture test ✔")}catch(e){bl("Écriture : "+e.message)}
- WC=w;setBadge(n>0);return n}
-async function reco(dev,i){if(i>=6||BD!==dev||RR)return;await new Promise(r=>setTimeout(r,1500+i*1000));try{bl("Reconnexion "+(i+1));if(await attach(dev)){toast("Cible reconnectée ✔");return}}catch(e){bl("Échec : "+e.message)}reco(dev,i+1)}
-$("#bt").onclick=async()=>{try{if(!navigator.bluetooth)return bl("❌ Web Bluetooth indisponible"),toast("Bluetooth web indisponible : utilise Chrome sur Android (ou l’app Bluefy sur iPhone : Safari ne le permet pas).");
+function attach(dev){if(AT)return AT;AT=(async()=>{try{return await attach1(dev)}finally{AT=null}})();return AT}
+const nap=ms=>new Promise(r=>setTimeout(r,ms));
+async function attach1(dev){const srv=await dev.gatt.connect();await nap(400);let n=0,w=null;BC.length=0;
+ for(const s of await srv.getPrimaryServices())for(const c of await s.getCharacteristics()){const p=c.properties,pr=["read","write","writeWithoutResponse","notify","indicate"].filter(x=>p[x]).join("+");bl("Canal "+c.uuid.slice(0,8)+" : "+pr);BC.push(c);
+  if(p.notify||p.indicate){let ok=false;for(let t=0;t<3&&!ok;t++){try{await c.startNotifications();ok=true}catch(e){bl("⚠️ Écoute "+c.uuid.slice(0,8)+" essai "+(t+1)+" : "+e.message);if(!dev.gatt.connected)throw new Error("la cible s’est déconnectée pendant la connexion");await nap(600)}}
+   if(ok){c.removeEventListener("characteristicvaluechanged",onBle);c.addEventListener("characteristicvaluechanged",onBle);n++;bl("Écoute "+c.uuid.slice(0,8)+" ✔")}}else if(p.write||p.writeWithoutResponse)w=c}
+ WC=w;if(w&&n&&ST.led)try{const z=new Uint8Array(20);await(w.properties.writeWithoutResponse&&w.writeValueWithoutResponse?w.writeValueWithoutResponse(z):w.writeValue(z));bl("LED : écriture test ✔")}catch(e){bl("LED : "+e.message)}
+ setBadge(n>0);return n}
+async function reco(dev,i,tok){if(tok===undefined)tok=++RCT;if(tok!==RCT||i>=10||BD!==dev||RR)return;await nap(1500+i*1200);if(tok!==RCT||RR)return;try{bl("Reconnexion "+(i+1));if(await attach(dev)){toast("Cible reconnectée ✔");return}}catch(e){bl("Échec : "+e.message)}reco(dev,i+1,tok)}
+$("#bt").onclick=async()=>{if(CB)return;CB=true;try{if(!navigator.bluetooth)return bl("❌ Web Bluetooth indisponible"),toast("Bluetooth web indisponible : utilise Chrome sur Android (ou l’app Bluefy sur iPhone : Safari ne le permet pas).");
  const pp=document.permissionsPolicy||document.featurePolicy;if(pp&&pp.allowsFeature&&!pp.allowsFeature("bluetooth"))return bl("❌ Bluetooth bloqué dans cet aperçu"),toast("Le Bluetooth est bloqué dans cet aperçu : ouvre le lien directement dans Chrome.");
  bl("Recherche… choisis la GRANBOARD dans la liste");const dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SV]});bl("Appareil : "+(dev.name||"sans nom"));
- BD=dev;dev.addEventListener("gattserverdisconnected",()=>{setBadge(false);bl("Déconnectée");reco(dev,0)});
+ BD=dev;if(!dev.__l){dev.__l=1;dev.addEventListener("gattserverdisconnected",()=>{setBadge(false);bl("Déconnectée");reco(dev,0)})}
  const n=await attach(dev);if(n)toast("Cible connectée ✔");else{bl("⚠️ aucun canal d’écoute");$("#ble").textContent="Connecté, mais aucun canal d’écoute trouvé"}
-}catch(e){bl("❌ "+e.name+" : "+e.message);toast(e.name=="NotFoundError"?"Aucune cible choisie ou trouvée. Allume la Granboard, ferme l’app officielle GRANBOARD, active Bluetooth + localisation, puis réessaie.":e.name=="NetworkError"?"Connexion refusée : ferme l’app GRANBOARD officielle (la cible ne parle qu’à une seule appli), éteins/rallume la cible et réessaie.":"Connexion impossible : "+e.message)}};
+}catch(e){bl("❌ "+e.name+" : "+e.message);toast(e.name=="NotFoundError"?"Aucune cible choisie ou trouvée. Allume la Granboard, ferme l’app officielle GRANBOARD, active Bluetooth + localisation, puis réessaie.":e.name=="NetworkError"?"Connexion refusée : ferme l’app GRANBOARD officielle (la cible ne parle qu’à une seule appli), éteins/rallume la cible et réessaie.":"Connexion impossible : "+e.message)}finally{CB=false}};
 const TL=[];let NP=0,LT=0;setInterval(()=>{const e=$("#tc");if(e)e.textContent="Signaux reçus : "+NP+(LT?" · dernier il y a "+Math.round((Date.now()-LT)/1000)+" s":" · aucun")+(WC?" · LED prêtes":"")},1000);
 function tlog(hx,raw,k){const t=new Date().toLocaleTimeString()+"  "+hx+"  "+JSON.stringify(raw.replace(/[^\x20-\x7e]/g,"·"))+"  → "+(k?(k[0]=="btn"?"bouton":lab(k[0],k[1])):"?");TL.unshift(t);TL.length=Math.min(TL.length,8);const p=$("#tp");if(p)p.textContent=TL.join("\n")}
 function setBadge(on){$("#ble").textContent=on?"Cible connectée ✔ lance une fléchette !":"Cible : déconnectée";const b=$("#cb2");if(b)b.textContent=on?"🟢 Cible connectée":"🔴 Cible déconnectée — touche ici pour reconnecter"}
