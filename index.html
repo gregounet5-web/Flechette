@@ -35,7 +35,7 @@ button{cursor:pointer}button:active{background:var(--c);color:#000}
 .pop.s{display:grid;animation:p .9s ease-out}@keyframes p{from{transform:scale(.3);opacity:0}30%{opacity:1}to{transform:scale(1.4);opacity:0}}
 </style></head><body>
 <h1 id="ttl"></h1>
-<div id="ver" style="text-align:center;font-size:11px;opacity:.6">version 4 · Bluetooth diagnostic</div>
+<div id="ver" style="text-align:center;font-size:11px;opacity:.6">version 5 · Bluetooth diagnostic</div>
 
 <div class="bar">
 <button onclick="home()">⌂ Menu</button><button onclick="ble()" id="bb">◉ Connecter la cible</button>
@@ -208,21 +208,26 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function onNote(e){const v=e.target.value,b=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);const r=parse(b);
  lg('RX '+[...b].join('-')+' | '+String.fromCharCode(...b).replace(/[^\x20-\x7e]/g,'.')+(r?(r.btn?' → BOUTON':' → '+(r.n==0?'raté':(r.m==3?'T':r.m==2?'D':'S')+r.n)):' → inconnu'));
  if(r){if(r.btn){if(G&&G.d>0&&!G.over&&G.win<0){next();draw()}}else hit(r.n,r.m)}}
+const TO=(p,ms,l)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('délai dépassé : '+l)),ms))]);
 async function ble(){if(!navigator.bluetooth){alert('Bluetooth Web indisponible ici. Ouvre la page dans Chrome (Android/ordinateur), hébergée en HTTPS.');return}
- try{dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SVC,...xsv(),'battery_service','device_information']});
-  lg('Appareil : '+(dev.name||'?'));$('bb').textContent='… connexion';
-  dev.addEventListener('gattserverdisconnected',()=>{$('bb').textContent='◉ Connecter la cible';wch=null;lg('Déconnecté')});
-  const sv=await dev.gatt.connect();lg('GATT connecté');await wait(600);
-  let ok=0;
-  for(const s of await sv.getPrimaryServices()){lg('Service '+s.uuid);
-   for(const c of await s.getCharacteristics()){chs.push(c);
-    const pr=['read','write','writeWithoutResponse','notify','indicate'].filter(k=>c.properties[k]);lg(' Char '+c.uuid+' : '+pr.join(','));
-    if(s.uuid==SVC&&(c.properties.write||c.properties.writeWithoutResponse))wch=c;
-    if(c.properties.notify||c.properties.indicate){c.addEventListener('characteristicvaluechanged',onNote);
-     for(let i=1;i<=3;i++){try{await c.startNotifications();ok++;lg(' Écoute activée sur '+c.uuid.slice(0,8));break}catch(e){lg(' Écoute échec '+i+'/3 : '+e.message);await wait(500)}}}}}
-  $('bb').textContent=ok?'✔ '+(dev.name||'Cible')+' (écoute)':'⚠ '+(dev.name||'Cible')+' sans écoute';
-  lg(ok?'Prêt : lance une fléchette':'Aucune écoute active : copie ce log et envoie-le moi');
-  if(ok)ledBk([0,200,255])}catch(e){lg('ERREUR connexion : '+e.message);alert('Connexion : '+e.message)}}
+ try{dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SVC,...xsv(),'battery_service','device_information']})}catch(e){lg('Choix annulé : '+e.message);return}
+ lg('Appareil : '+(dev.name||'?'));$('bb').textContent='… connexion';
+ dev.addEventListener('gattserverdisconnected',()=>{$('bb').textContent='◉ Connecter la cible';wch=null;lg('Déconnecté')});
+ let ok=0;
+ for(let att=1;att<=3&&!ok;att++){
+  try{lg('Connexion '+att+'/3');chs=[];wch=null;
+   const sv=await TO(dev.gatt.connect(),10000,'connexion');lg('GATT connecté');await wait(1000);
+   const svc=await TO(sv.getPrimaryService(SVC),8000,'service');
+   const cl=await TO(svc.getCharacteristics(),8000,'caractéristiques');
+   for(const c of cl){chs.push(c);const pr=['read','write','writeWithoutResponse','notify','indicate'].filter(k=>c.properties[k]);lg(' Char '+c.uuid+' : '+pr.join(','));if(c.properties.write||c.properties.writeWithoutResponse)wch=c}
+   for(const c of cl){if(!(c.properties.notify||c.properties.indicate))continue;
+    c.addEventListener('characteristicvaluechanged',onNote);lg(' Activation de l’écoute '+c.uuid.slice(0,8)+'…');
+    try{await TO(c.startNotifications(),8000,'écoute');ok++;lg(' Écoute activée')}
+    catch(e){lg(' Écoute échec : '+e.message);try{const d=await TO(c.getDescriptors(),4000,'descripteurs');lg(' Descripteurs : '+d.map(x=>x.uuid.slice(0,8)).join(',')+' (vide = aucun)')}catch(e2){lg(' Descripteurs : '+e2.message)}}}
+   if(!ok)throw new Error('aucune écoute')
+  }catch(e){lg('Échec '+att+'/3 : '+e.message);try{dev.gatt.disconnect()}catch(_){}await wait(1500)}}
+ if(ok){$('bb').textContent='✔ '+(dev.name||'Cible')+' (écoute)';lg('Prêt : lance une fléchette');ledBk([0,200,255])}
+ else{$('bb').textContent='⚠ cible sans écoute';lg('Éteins puis rallume la cible, ferme les autres applis Bluetooth (Grandarts…), puis réessaie.')}}
 $('ttl').textContent=APP;dbReady.then(()=>apply('menu'));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
