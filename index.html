@@ -35,7 +35,7 @@ button{cursor:pointer}button:active{background:var(--c);color:#000}
 .pop.s{display:grid;animation:p .9s ease-out}@keyframes p{from{transform:scale(.3);opacity:0}30%{opacity:1}to{transform:scale(1.4);opacity:0}}
 </style></head><body>
 <h1 id="ttl"></h1>
-<div id="ver" style="text-align:center;font-size:11px;opacity:.6">version 5 · Bluetooth diagnostic</div>
+<div id="ver" style="text-align:center;font-size:11px;opacity:.6">version 9</div>
 
 <div class="bar">
 <button onclick="home()">⌂ Menu</button><button onclick="ble()" id="bb">◉ Connecter la cible</button>
@@ -45,6 +45,7 @@ button{cursor:pointer}button:active{background:var(--c);color:#000}
 <div class="pop" id="pop"></div>
 
 <div class="modal" id="ml"><div class="box"><h3>Log Bluetooth</h3><div class="row"><label>UUID service</label><input id="xs" placeholder="optionnel, séparés par une virgule" oninput="try{localStorage.xs=this.value}catch(e){}"></div><textarea id="lt" rows="10" style="width:100%;font:11px monospace;background:#000;color:#9ff"></textarea><div class="row"><button onclick="cpl()">Copier</button><button onclick="LOG.length=0;$('lt').value=''">Vider</button><button onclick="cl()">Fermer</button></div></div></div>
+<div class="modal" id="mn"><div class="box"></div></div>
 <div class="modal" id="mr"><div class="box"></div></div>
 <div class="vid" id="vid" onclick="hv()"><video id="vv" playsinline></video></div>
 <div class="modal" id="mst"><div class="box"></div></div>
@@ -100,59 +101,80 @@ async function apply(s){cur=s;const b=await asset(s,'bg');
 /* ---------- jeux ---------- */
 const K=[15,16,17,18,19,20,25];
 const mkX=n=>({id:'x'+n,n:String(n),i:'🎯',dbl:true,init:()=>({r:n}),
- ts(s){s.t0=s.r},thr(s,n,m,G){const v=n*m,r=s.r-v;if(r<0||r==1||(r==0&&m<2)){s.r=s.t0;G.endT=1;flash('BUST');return}s.r=r;if(r==0)G.win=G.cur},score:s=>s.r});
+ ts(s){s.t0=s.r},thr(s,n,m,G){const v=n*m,r=s.r-v;if(r<0||(G.dout&&(r==1||(r==0&&m<2)))){s.r=s.t0;G.endT=1;flash('BUST');return}s.r=r;if(r==0)G.win=G.cur},score:s=>s.r});
 const cri=cut=>({id:cut?'cut':'cri',n:cut?'Cricket Cut-Throat':'Cricket',i:cut?'🔪':'🧿',init:()=>({m:{},p:0}),
  thr(s,n,m,G){if(!K.includes(n))return;const o=G.S.filter(x=>x!==s);let c=s.m[n]||0;for(let i=0;i<m;i++){c++;if(c>3){const open=o.filter(x=>(x.m[n]||0)<3);if(open.length){if(cut)open.forEach(x=>x.p+=n);else s.p+=n}}}s.m[n]=Math.min(c,99);
   const closed=K.every(k=>(s.m[k]||0)>=3);if(closed&&(cut?s.p<=Math.min(...o.map(x=>x.p)):s.p>=Math.max(...o.map(x=>x.p))))G.win=G.cur},
  score:s=>s.p+' | '+K.map(k=>(k==25?'B':k)+':'+Math.min(s.m[k]||0,3)).join(' ')});
 const rnd=(id,n,i,R,init,tgt,thr,end)=>({id,n,i,R,init,tgt,thr,te:end,score:s=>s.p});
 const GAMES=[mkX(301),mkX(501),mkX(701),mkX(1001),cri(0),cri(1),
- {id:'rc',n:'Tour de l’horloge',i:'🕐',init:()=>({k:0}),thr(s,n,m,G){const t=s.k<20?s.k+1:25;if(n==t){s.k++;if(s.k>20)G.win=G.cur}},score:s=>s.k>20?'FIN':'Cible '+(s.k<20?s.k+1:'BULL'),tgt:s=>s.k<20?s.k+1:25},
+ {id:'rc',n:'Tour de l’horloge',i:'🕐',init:()=>({k:0}),thr(s,n,m,G){const t=s.k<20?s.k+1:25;if(n==t){s.k++;if(s.k>22)G.win=G.cur}},score:s=>s.k>22?'FIN':'Cible '+(s.k<20?s.k+1:'BULL '+(s.k-19)+'/3'),tgt:s=>s.k<20?s.k+1:25},
  rnd('cu','Count-Up','➕',8,()=>({p:0}),null,(s,n,m)=>{s.p+=n*m}),
  rnd('sh','Shanghai','🏮',7,()=>({p:0,h:[]}),r=>r,(s,n,m,G,r)=>{if(n==r){s.p+=n*m;s.h.push(m);if([1,2,3].every(x=>s.h.includes(x)))G.win=G.cur}},s=>{s.h=[]}),
  rnd('bb','Baseball','⚾',9,()=>({p:0}),r=>r,(s,n,m,G,r)=>{if(n==r)s.p+=m}),
- rnd('hi','Half-It','✂️',9,()=>({p:0,ok:0}),r=>['15','16','17','18','19','20','Double','Triple','Bull'][r-1],(s,n,m,G,r)=>{const t=[15,16,17,18,19,20,'D','T',25][r-1];if(t=='D'?m==2:t=='T'?m==3:n==t){s.p+=n*m;s.ok=1}},s=>{if(!s.ok)s.p=Math.floor(s.p/2);s.ok=0}),
+ rnd('hi','Half-It','✂️',9,()=>({p:40,ok:0}),r=>['15','16','17','18','19','20','Double','Triple','Bull'][r-1],(s,n,m,G,r)=>{const t=[15,16,17,18,19,20,'D','T',25][r-1];if(t=='D'?m==2:t=='T'?m==3:n==t){s.p+=n*m;s.ok=1}},s=>{if(!s.ok)s.p=Math.floor(s.p/2);s.ok=0}),
  rnd('bo','Bob’s 27','🧮',21,()=>({p:27,ok:0}),r=>'D'+(r<21?r:'Bull'),(s,n,m,G,r)=>{if(m==2&&n==(r<21?r:25)){s.p+=n*2;s.ok=1}},(s,r)=>{if(!s.ok)s.p-=2*(r<21?r:25);s.ok=0})
 ];
+const K6=[15,16,17,18,19,20],T7=[20,19,18,17,16,15,25];let KN=[];
+const cm=s=>K.map(k=>(k==25?'B':k)+':'+Math.min(s.m[k]||0,3)).join(' ');
+const rcv=(id,n,i,mm)=>({id,n,i,init:()=>({k:0}),thr(s,n,m,G){const t=s.k<20?s.k+1:25;if(n==t&&m>=(t==25?Math.min(mm,2):mm)){s.k++;if(s.k>20)G.win=G.cur}},score:s=>s.k>20?'FIN':'Cible '+(s.k<20?s.k+1:'BULL'),tgt:s=>s.k<20?s.k+1:25});
+const NEWG=[mkX(901),mkX(1101),mkX(1501),
+{id:'nsc',n:'Cricket sans points',i:'🚫',init:()=>({m:{}}),thr(s,n,m,G){if(!K.includes(n))return;s.m[n]=Math.min(3,(s.m[n]||0)+m);if(K.every(k=>(s.m[k]||0)>=3))G.win=G.cur},score:cm,big:s=>K.filter(k=>(s.m[k]||0)<3).length},
+{id:'tcr',n:'Cricket triples seulement',i:'🔱',init:()=>({m:{}}),thr(s,n,m,G){if(!K6.includes(n)||m!=3)return;s.m[n]=3;if(K6.every(k=>s.m[k]))G.win=G.cur},score:s=>K6.map(k=>k+':'+(s.m[k]?'✔':'·')).join(' '),big:s=>K6.filter(k=>!s.m[k]).length},
+rcv('rcd','Horloge doubles','🕑',2),rcv('rct','Horloge triples','🕒',3),
+rnd('ccu','Cricket Count-Up','🧮',7,()=>({p:0}),r=>{const t=T7[(r-1)%7];return t==25?'Bull':t},(s,n,m,G,r)=>{if(n==T7[(r-1)%7])s.p+=n*m}),
+{id:'c121',n:'121 Checkout',i:'🎲',R:15,init:()=>({p:121,r:121,t0:121,ar:0,ok:0}),ts(s){s.t0=s.r},thr(s,n,m,G){const r=s.r-n*m;if(r<0||r==1||(r==0&&m<2)){s.r=s.t0;G.endT=1;flash('BUST');return}s.r=r;if(r==0){s.p++;s.r=s.p;s.ok=1;s.ar=0;G.endT=1;flash('RÉUSSI !')}},te(s){if(s.ok)s.ok=0;else{s.ar++;if(s.ar>=3){s.p=Math.max(2,s.p-1);s.r=s.p;s.ar=0}}},score:s=>'cible '+s.p+' · reste '+s.r},
+{id:'gf',n:'Golf',i:'⛳',R:9,low:true,init:()=>({p:0,h:0}),tgt:r=>r,thr(s,n,m,G,r){if(!s.h&&n==r){s.h=1;s.p+=m==2?1:m==3?2:3;G.endT=1}},te(s){if(!s.h)s.p+=4;s.h=0},score:s=>s.p},
+rnd('t20','Cible 20','🎯',10,()=>({p:0}),r=>20,(s,n,m)=>{if(n==20)s.p+=m}),
+rnd('tbl','Cible Bull','🔴',10,()=>({p:0}),r=>'Bull',(s,n,m)=>{if(n==25)s.p+=m}),
+rnd('hat','Hat Trick','🎩',10,()=>({p:0,b:0}),r=>'Bull',(s,n)=>{if(n==25)s.b++},s=>{if(s.b==3)s.p++;s.b=0}),
+{id:'fiv',n:'Fives (objectif 61)',i:'5️⃣',init:()=>({p:0,tt:0}),ts(s){s.tt=0},thr(s,n,m){s.tt+=n*m},te(s){if(s.tt>0&&s.tt%5==0&&s.p+s.tt/5<=61)s.p+=s.tt/5;if(s.p==61)s.w=1;s.tt=0},score:s=>s.p+' / 61'},
+{id:'kick',n:'Kick Down (301)',i:'🦵',init:()=>({p:0,tt:0,t0:0}),ts(s){s.tt=0;s.t0=s.p},thr(s,n,m){s.tt+=n*m},te(s,r,G){s.p+=s.tt;if(s.p>301)s.p=s.t0;else{G.S.forEach(o=>{if(o!==s&&o.p===s.p&&s.p>0){o.p=0;flash('KICK DOWN !')}});if(s.p===301)s.w=1}s.tt=0},score:s=>s.p+' / 301'},
+{id:'kil',n:'Killer',i:'☠️',init:i=>{if(i==0)KN=[...Array(20)].map((_,j)=>j+1).sort(()=>Math.random()-.5);return{num:KN[i],p:0,k:0,dead:0}},
+ thr(s,n,m,G){if(n==0)return;if(n==s.num){s.p=Math.min(3,s.p+m);if(!s.k&&s.p>=3){s.k=1;flash('KILLER !')}}else if(s.k){const o=G.S.find(x=>x!==s&&!x.dead&&x.num==n);if(o){o.p-=m;if(o.p<=0){o.p=0;o.dead=1;flash('ÉLIMINÉ')}const al=G.S.map((x,j)=>x.dead?-1:j).filter(j=>j>=0);if(al.length==1)G.win=al[0]}}},
+ score:s=>'#'+s.num+' ❤'+s.p+(s.k?' ☠':'')+(s.dead?' ✝':''),big:s=>'#'+s.num+' ❤'+s.p+(s.k?'☠':'')}];
+const ORD=['x301','x501','x701','x901','x1001','x1101','x1501','cri','cut','nsc','tcr','rc','rcd','rct','cu','ccu','hi','bo','c121','gf','sh','bb','t20','tbl','hat','fiv','kick','kil'];
+GAMES.push(...NEWG);GAMES.sort((a,b)=>ORD.indexOf(a.id)-ORD.indexOf(b.id));
 const GM=Object.fromEntries(GAMES.map(g=>[g.id,g]));
 let G=null,sel=[];
 function home(skip){G=null;if(!skip&&cur!=='menu')apply('menu');$('ttl').textContent=APP;
- $('app').innerHTML='<div class="bar"><b>Joueurs :</b><span id="selp"></span></div><div class="grid" id="gg"></div>';
- pl();GAMES.forEach(async g=>{const ic=await get(g.id+':ic');const d=document.createElement('div');d.className='card';d.onclick=()=>start(g.id);
+ $('app').innerHTML='<div class="bar"><b>Joueurs :</b><span id="selp"></span></div><div class="bar"><button onclick="tgd()">🎯 Sortie 301-1001 : '+(DOUT?'sur un DOUBLE':'LIBRE')+'</button><button onclick="tgm()">👥 Équipes : '+(TEAMS?TEAMS+' équipes':'Non')+'</button></div><div class="grid" id="gg"></div>';
+ pl();GAMES.forEach(async g=>{const ic=await get(g.id+':ic');const d=document.createElement('div');d.className='card';d.onclick=()=>pre(g.id);
   d.innerHTML='<div class="ic">'+(ic?'<img src="'+URL.createObjectURL(ic)+'">':g.i)+'</div><div>'+g.n+'</div><label class="ed" onclick="event.stopPropagation()">✎<input type="file" accept="image/*" hidden onchange="seti(\''+g.id+'\',this)"></label><span class="ed" style="right:auto;left:6px" onclick="event.stopPropagation();rl(\''+g.id+'\')">📖</span>'+(ic?'<span class="ed" style="right:40px" onclick="event.stopPropagation();rsi(\''+g.id+'\')">✕</span>':'');$('gg').appendChild(d)});}
 function pl(){$('selp').innerHTML=P.length?P.map((p,i)=>'<button class="'+(sel.includes(i)?'on2':'')+'" onclick="tg('+i+')">'+(p.ph?'<img class="av" style="width:34px;height:34px;vertical-align:middle;margin-right:6px" src="'+p.ph+'">':'')+p.n+'</button>').join(''):'<i>Ajoute des joueurs 👤</i>'}
 function tg(i){sel=sel.includes(i)?sel.filter(x=>x!==i):[...sel,i];pl()}
-function start(id){const g=GM[id];const ps=(sel.length?sel.map(i=>P[i]):[{n:'Joueur 1'}]);
- G={g,ps,S:ps.map(()=>g.init()),cur:0,d:0,rd:1,h:[],win:-1,endT:0,dm:1,id,sd:0,tr:[],last:null,st:ps.map(()=>({d:0,p:0,tp:0,b:0,n:0,db:0,tr:0}))};G.S.forEach(s=>g.ts&&g.ts(s));
+function start(id){const g=GM[id];let ps=(sel.length?sel.map(i=>P[i]):[{n:'Joueur 1'}]);
+ if(TEAMS>1&&ps.length>=2){const nt=Math.min(TEAMS,ps.length),tm=Array.from({length:nt},()=>[]);ps.forEach((p,i)=>tm[i%nt].push(p));ps=tm.map((m,i)=>({n:'Éq.'+(i+1)+' '+m.map(x=>x.n).join(' & '),ph:(m[0]||{}).ph,members:m}))}
+ G={g,ps,S:ps.map((_,i)=>g.init(i)),cur:0,d:0,rd:1,h:[],win:-1,endT:0,dm:1,id,dout:(id=='c121'?true:DOUT),R:g.R?(RN[id]||g.R):0,sd:0,tr:[],last:null,st:ps.map(()=>({d:0,p:0,tp:0,b:0,n:0,db:0,tr:0}))};G.S.forEach(s=>g.ts&&g.ts(s));
  $('ttl').textContent=g.n.toUpperCase();apply(id).then(()=>{draw();ledT()})}
 function snap(){G.h.push(JSON.stringify({S:G.S,st:G.st,tr:G.tr,last:G.last,cur:G.cur,d:G.d,rd:G.rd,win:G.win}))}
 function hit(n,m){if(!G||G.win>=0||G.over)return;snap();const g=G.g,s=G.S[G.cur];G.endT=0;
- if(n>0){g.thr(s,n,m,G,G.rd);sfx(m==3?880:m==2?660:440);if(m==3)flash('TRIPLE '+n);else if(m==2&&n==25)flash('BULL !')}else sfx(150);
+ if(n>0){g.thr(s,n,m,G,rmap(g,G.rd));sfx(m==3?880:m==2?660:440);if(m==3)flash('TRIPLE '+n);else if(m==2&&n==25)flash('BULL !')}else sfx(150);
  ledHit(n,m);const t=G.st[G.cur];t.d++;G.tr.push({l:n==0?'Raté':n==25?(m==2?'BULL':'25'):(m==3?'T':m==2?'D':'S')+n,v:n*m});if(n==0){t.ms=(t.ms||0)+1;if(t.ms>=MTHR){t.ms=0;playMiss()}}else t.ms=0;if(n>0&&!G.endT){const v=n*m;t.p+=v;t.tp+=v;if(m==2)t.db++;if(m==3)t.tr++}if(G.endT){t.p-=t.tp;t.tp=0}
  G.d++;if(G.win<0&&(G.endT||G.d>=3)){next()}draw()}
-function next(){const g=G.g;{const t=G.st[G.cur];if(t.tp>t.b)t.b=t.tp;if(t.tp==180)t.n++;if(t.tp>=THR)playBig();G.last={n:G.ps[G.cur].n,tr:G.tr,tot:t.tp};G.tr=[];t.tp=0}G.S.forEach((s,i)=>{if(i==G.cur&&g.te)g.te(s,G.rd)});
- G.d=0;G.cur++;if(G.cur>=G.ps.length){G.cur=0;G.rd++;if(g.R&&G.rd>g.R)finish()}if(!G.over&&g.ts)g.ts(G.S[G.cur]);ledT()}
-function finish(){G.over=1;let b=0;G.S.forEach((s,i)=>{if(s.p>G.S[b].p)b=i});G.win=b}
+function next(){const g=G.g;{const t=G.st[G.cur];if(t.tp>t.b)t.b=t.tp;if(t.tp==180)t.n++;if(t.tp>=THR)playBig();G.last={n:G.ps[G.cur].n,tr:G.tr,tot:t.tp};G.tr=[];t.tp=0}G.S.forEach((s,i)=>{if(i==G.cur&&g.te)g.te(s,rmap(g,G.rd),G)});if(G.S[G.cur].w&&G.win<0)G.win=G.cur;
+ G.d=0;G.cur++;if(G.cur>=G.ps.length){G.cur=0;G.rd++;if(G.R&&G.rd>G.R)finish()}{let z=0;while(G.S[G.cur].dead&&z++<G.ps.length){G.cur++;if(G.cur>=G.ps.length){G.cur=0;G.rd++}}}if(!G.over&&g.ts)g.ts(G.S[G.cur]);ledT()}
+function finish(){G.over=1;let b=0;G.S.forEach((s,i)=>{if(G.g.low?s.p<G.S[b].p:s.p>G.S[b].p)b=i});G.win=b}
 function und(){if(G&&G.h.length){const o=JSON.parse(G.h.pop());G.S=o.S;G.st=o.st;G.tr=o.tr;G.last=o.last;G.cur=o.cur;G.d=o.d;G.rd=o.rd;G.win=o.win;G.over=0;draw()}}
 function flash(t){if(t=='BUST')ledBk([255,0,0]);if(t=='VICTOIRE')ledBk([0,255,0]);const p=$('pop');p.textContent=t;p.className='pop';void p.offsetWidth;p.className='pop s'}
 let mul=1;
-function draw(){const g=G.g,t=g.tgt?g.tgt(G.S[G.cur],G.rd):'';
+function draw(){const g=G.g,t=g.tgt?g.tgt(G.S[G.cur],rmap(g,G.rd)):'';
  let h='<div class="pl">'+G.ps.map((p,i)=>'<div class="pc '+(i==G.cur?'on':'')+'">'+(p.ph?'<img src="'+p.ph+'">':'<span class="av"></span>')+'<div>'+p.n+' <span onclick="stats()" style="cursor:pointer">📊</span></div><div class="sc">'+g.score(G.S[i])+'</div></div>').join('')+'</div>';
- h+='<div class="tgt">'+(G.win>=0?'🏆 '+G.ps[G.win].n+' GAGNE !':g.R?'Manche '+Math.min(G.rd,g.R)+'/'+g.R+(t?' — Cible '+t:''):(t?'Cible '+t:''))+' · Fléchette '+(G.d+1>3?3:G.d+1)+'/3</div>';
+ h+='<div class="tgt">'+(G.win>=0?'🏆 '+G.ps[G.win].n+' GAGNE !':G.R?'Manche '+Math.min(G.rd,G.R)+'/'+G.R+(t?' — Cible '+t:''):(t?'Cible '+t:''))+' · Fléchette '+(G.d+1>3?3:G.d+1)+'/3</div>';
  h+=bigHelp()+'<div class="bar"><button class="'+(mul==1?'on2':'')+'" onclick="mul=1;draw()">Simple</button><button class="'+(mul==2?'on2':'')+'" onclick="mul=2;draw()">Double</button><button class="'+(mul==3?'on2':'')+'" onclick="mul=3;draw()">Triple</button></div><div class="pad">';
  for(let n=1;n<=20;n++)h+='<button onclick="hit('+n+',mul);mul=1">'+n+'</button>';
  h+='<button onclick="hit(25,1);mul=1">25</button><button onclick="hit(25,2);mul=1">BULL</button></div><div class="bar"><button onclick="hit(0,0)">Raté</button><button onclick="und()">↶ Annuler</button><button onclick="next();draw()">Joueur suivant ⏭</button><button onclick="rl(G.id)">📖 Règles</button><button onclick="start(G.id)">⟲ Rejouer</button></div>';
  $('app').innerHTML=h+'<div id="log"></div>';if(window.LOG)$('log').textContent=LOG.slice(-6).join('\n');
  if(G.win>=0){flash('VICTOIRE');save()}}
-function bigHelp(){const s=G.S[G.cur];const v=s.r!==undefined?s.r:s.p!==undefined?s.p:(s.k>20?'FIN':(s.k<20?s.k+1:'BULL'));let h='<div class="big">'+v+'</div>';
- if(s.r!==undefined&&s.r<=170&&s.r>1&&G.win<0){const c=co(s.r,3-G.d);h+='<div class="help">'+(c?'🎯 Finish : '+c.join(' → '):'Pas de finish avec les fléchettes restantes')+'</div>'}return h+darts()}
+function bigHelp(){const s=G.S[G.cur];const v=G.g.big?G.g.big(s):s.r!==undefined?s.r:s.p!==undefined?s.p:(s.k>22?'FIN':(s.k<20?s.k+1:'BULL'));let h=(who()?'<div style="text-align:center;font-size:16px;color:var(--m)">👤 '+who().n+' lance</div>':'')+'<div class="big">'+v+'</div>'+(s.r!==undefined?'<div style="text-align:center;font-size:12px;opacity:.7">Sortie '+(G.dout?'sur double':'libre')+'</div>':'');
+ if(s.r!==undefined&&s.r<=(G.dout?170:180)&&s.r>(G.dout?1:0)&&G.win<0){const c=co(s.r,3-G.d,!G.dout);h+='<div class="help">'+(c?'🎯 Finish : '+c.join(' → '):'Pas de finish avec les fléchettes restantes')+'</div>'}return h+darts()}
 const L=[];for(let n=20;n>=1;n--)L.push(['T'+n,3*n]);L.push(['S25',25]);for(let n=20;n>=1;n--)L.push(['S'+n,n]);for(let n=20;n>=1;n--)L.push(['D'+n,2*n]);
 const FD=[20,16,8,18,12,10,4,14,6,2,19,17,15,13,11,9,7,5,3,1].map(n=>['D'+n,2*n]);FD.push(['BULL',50]);
-function co(r,n){const f=x=>FD.find(d=>d[1]==x);let a=f(r);if(a)return[a[0]];
+function co(r,n,fr){const FA=fr?FD.concat(L):FD;const f=x=>FA.find(d=>d[1]==x);let a=f(r);if(a)return[a[0]];
  if(n>=2)for(const x of L){const b=f(r-x[1]);if(b)return[x[0],b[0]]}
  if(n>=3)for(const x of L)for(const y of L){const b=f(r-x[1]-y[1]);if(b)return[x[0],y[0],b[0]]}
  return null}
-function save(){if(G.sd)return;G.sd=1;G.ps.forEach((p,i)=>{const t=G.st[i];if(t.tp>t.b)t.b=t.tp;const l=p.life=p.life||{g:0,w:0,d:0,p:0};l.g++;if(i==G.win)l.w++;l.d+=t.d;l.p+=t.p;l.b=Math.max(l.b||0,t.b);l.n=(l.n||0)+t.n});saveP()}
+function save(){if(G.sd)return;G.sd=1;G.ps.forEach((p,i)=>{const t=G.st[i];if(t.tp>t.b)t.b=t.tp;(p.members||[p]).forEach(q=>{const l=q.life=q.life||{g:0,w:0,d:0,p:0};l.g++;if(i==G.win)l.w++;if(!p.members){l.d+=t.d;l.p+=t.p;l.b=Math.max(l.b||0,t.b);l.n=(l.n||0)+t.n}})});saveP()}
 function stats(){let h='<h3>📊 Statistiques</h3>';
  if(G)h+='<b>Partie en cours</b><table class="tb"><tr><th></th><th>Moy/3</th><th>Meilleur</th><th>180</th><th>D</th><th>T</th><th>🎯</th></tr>'+G.ps.map((p,i)=>{const t=G.st[i];return '<tr><td>'+p.n+'</td><td>'+(t.d?(t.p/t.d*3).toFixed(1):'-')+'</td><td>'+Math.max(t.b,t.tp)+'</td><td>'+t.n+'</td><td>'+t.db+'</td><td>'+t.tr+'</td><td>'+t.d+'</td></tr>'}).join('')+'</table>';
  h+='<p><b>Cumul</b></p><table class="tb"><tr><th></th><th>Parties</th><th>Vict.</th><th>Moy/3</th><th>Record</th><th>180</th></tr>'+P.map(p=>{const l=p.life||{g:0,w:0,d:0,p:0};return '<tr><td>'+p.n+'</td><td>'+l.g+'</td><td>'+l.w+'</td><td>'+(l.d?(l.p/l.d*3).toFixed(1):'-')+'</td><td>'+(l.b||0)+'</td><td>'+(l.n||0)+'</td></tr>'}).join('')+'</table><button onclick="cl()">Fermer</button>';
@@ -168,8 +190,25 @@ async function tv(k){const b=await asset($('sc').value,k||'vd');if(b)showVid(b)}
 async function playMiss(){const b=await asset(G.id,'vm');if(b)showVid(b)}
 function showVid(b){const v=$('vv');v.src=URL.createObjectURL(b);v.onended=hv;$('vid').classList.add('o');A.muted=true;v.muted=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}
 function hv(){const v=$('vv');v.pause();$('vid').classList.remove('o');A.muted=false}
-const RULES={x301:'Pars du score affiché et descends exactement à 0. Tu dois finir sur un double (ou le Bull). Si tu dépasses, tombes à 1 ou finis sans double, c’est BUST : le tour est annulé.',cri:'Ferme les numéros 15 à 20 et le Bull en les touchant 3 fois (simple = 1, double = 2, triple = 3). Une fois un numéro fermé, tu marques ses points tant qu’un adversaire ne l’a pas fermé. Gagne : tout fermé avec au moins autant de points que les autres.',cut:'Comme le Cricket, mais les points vont aux adversaires qui n’ont pas fermé le numéro. Gagne : tout fermé avec le moins de points.',rc:'Touche dans l’ordre 1, 2, 3… jusqu’à 20, puis le Bull. Le premier qui termine gagne.',cu:'8 manches. Tu additionnes tous tes points. Le plus haut total gagne.',sh:'7 manches. La cible est le numéro de la manche (1 à 7), seuls ces numéros comptent (×1, ×2, ×3). Simple + double + triple de la cible dans le même tour = Shanghai : victoire immédiate.',bb:'9 manches. La cible est le numéro de la manche. Simple = 1 point, double = 2, triple = 3. Le plus de points gagne.',hi:'9 manches avec les cibles 15, 16, 17, 18, 19, 20, Double, Triple, Bull. Si aucune fléchette ne touche la cible, ton score est divisé par 2. Le plus haut score gagne.',bo:'Tu pars de 27 points. Manches : D1 à D20 puis Bull. Chaque double touché ajoute 2 × sa valeur ; sans double touché, tu perds 2 × sa valeur. Le meilleur score final gagne.'};['x501','x701','x1001'].forEach(k=>RULES[k]=RULES.x301);
-function rl(id){const g=GM[id];$('mr').querySelector('.box').innerHTML='<h3>'+g.i+' '+g.n+'</h3><p>'+RULES[id]+'</p><button onclick="cl()">Fermer</button>';op('mr')}
+const RULES={x301:'Pars du score affiché et descends exactement à 0. Par défaut tu dois finir sur un double (ou le Bull) ; le bouton « Sortie » du menu permet de choisir la sortie libre. Si tu dépasses, tombes à 1 ou finis sans double, c’est BUST : le tour est annulé.',cri:'Ferme les numéros 15 à 20 et le Bull en les touchant 3 fois (simple = 1, double = 2, triple = 3). Une fois un numéro fermé, tu marques ses points tant qu’un adversaire ne l’a pas fermé. Gagne : tout fermé avec au moins autant de points que les autres.',cut:'Comme le Cricket, mais les points vont aux adversaires qui n’ont pas fermé le numéro. Gagne : tout fermé avec le moins de points.',rc:'Touche dans l’ordre 1, 2, 3… jusqu’à 20, puis le Bull. Le premier qui termine gagne.',cu:'8 manches. Tu additionnes tous tes points. Le plus haut total gagne.',sh:'7 manches. La cible est le numéro de la manche (1 à 7), seuls ces numéros comptent (×1, ×2, ×3). Simple + double + triple de la cible dans le même tour = Shanghai : victoire immédiate.',bb:'9 manches. La cible est le numéro de la manche. Simple = 1 point, double = 2, triple = 3. Le plus de points gagne.',hi:'9 manches avec les cibles 15, 16, 17, 18, 19, 20, Double, Triple, Bull. Si aucune fléchette ne touche la cible, ton score est divisé par 2. Le plus haut score gagne.',bo:'Tu pars de 27 points. Manches : D1 à D20 puis Bull. Chaque double touché ajoute 2 × sa valeur ; sans double touché, tu perds 2 × sa valeur. Le meilleur score final gagne.'};['x501','x701','x901','x1001','x1101','x1501'].forEach(k=>RULES[k]=RULES.x301);
+Object.assign(RULES,{
+rc:'Touche dans l’ordre 1, 2, 3… jusqu’à 20, puis 3 fois le Bull. Le premier qui termine gagne.',
+rcd:'Comme le Tour de l’horloge, mais seuls les DOUBLES comptent : D1, D2… D20, puis le double Bull.',
+rct:'Comme le Tour de l’horloge, mais seuls les TRIPLES comptent : T1, T2… T20, puis le double Bull.',
+nsc:'Ferme 15 à 20 et le Bull (3 marques chacun). Il n’y a pas de points : le premier qui ferme tout gagne.',
+tcr:'Ferme 15 à 20, mais seuls les triples comptent : un triple ferme le numéro d’un coup. Le Bull n’est pas utilisé. Le premier qui ferme les 6 numéros gagne.',
+ccu:'Chaque manche a sa cible : 20, 19, 18, 17, 16, 15 puis Bull (puis on recommence). Seuls les points de la cible comptent (×1, ×2, ×3). Le plus haut total gagne.',
+hi:'9 manches avec les cibles 15, 16, 17, 18, 19, 20, Double, Triple, Bull. Tu pars de 40 points. Si aucune fléchette ne touche la cible, ton score est divisé par 2. Le plus haut score gagne.',
+c121:'Tu dois finir 121 avec un double en 3 tours (9 fléchettes). Réussi : la cible passe à 122, puis 123… Raté : elle baisse de 1. À la fin des tours, la cible la plus haute gagne.',
+gf:'Une manche par trou (1 à 9 par défaut, 18 max). La cible est le numéro du trou. Le premier coup qui touche le numéro termine ton tour : double = 1, triple = 2, simple = 3. Aucun coup sur 3 fléchettes = 4. Le MOINS de points gagne.',
+t20:'Entraînement : vise seulement le 20. Chaque touche compte 1 (double 2, triple 3). Le plus de touches après les tours gagne.',
+tbl:'Entraînement : vise seulement le Bull. Bull = 1, double Bull = 2. Le plus de touches après les tours gagne.',
+hat:'Entraînement : un Hat Trick = 3 Bulls dans le même tour. Le plus de Hat Tricks après les tours gagne.',
+fiv:'Atteins exactement 61. Seul un total de 3 fléchettes divisible par 5 marque (le total divisé par 5). Un total qui dépasse 61 ne compte pas.',
+kick:'Atteins exactement 301 en additionnant tes tours. Si tu dépasses, le tour est annulé. Si tu tombes sur le score d’un adversaire, il repart à 0 !',
+kil:'Chaque joueur reçoit un numéro (visible sur sa carte). Touche ton numéro pour gagner jusqu’à 3 vies : à 3 vies, tu deviens KILLER ☠. Un Killer retire des vies aux autres en touchant leur numéro. Le dernier en vie gagne. À jouer à 2 joueurs ou plus.'
+});
+function rl(id){const g=GM[id];$('mr').querySelector('.box').innerHTML='<h3>'+g.i+' '+g.n+'</h3><p>'+RULES[id]+'</p>'+(g.R?'<p><i>Nombre de tours réglable au lancement (par défaut '+g.R+').</i></p>':'')+'<button onclick="cl()">Fermer</button>';op('mr')}
 function darts(){let h='<div class="row" style="justify-content:center;gap:6px">';for(let i=0;i<3;i++){const d=G.tr[i];h+='<div class="pc" style="min-width:70px;padding:6px'+(d?';border-color:var(--c)':'')+'">'+(d?'<b>'+d.l+'</b><div>'+d.v+'</div>':'–')+'</div>'}
  const tot=G.tr.reduce((a,d)=>a+d.v,0);h+='<div class="pc" style="min-width:80px;padding:6px;border-color:var(--m)"><small>TOTAL</small><div class="sc">'+tot+'</div></div></div>';
  if(G.last)h+='<div style="text-align:center;font-size:13px;opacity:.85">Dernier tour — '+G.last.n+' : '+G.last.tr.map(d=>d.l).join(' · ')+' = <b>'+G.last.tot+'</b></div>';return h}
@@ -201,13 +240,23 @@ function c16(c,a,b,p,d,f){return[c,...a,...(b||[0,0,0]),0,0,0,p,0,d,0,0,f]}
 function ledHit(n,m){if(!LON||!wch||n==0)return;if(n==25)led(c16(0x17,[0,200,255],0,0,0x14,1));else led(c16(m,m==1?[255,0,0]:m==2?[0,255,0]:[255,200,0],0,LP[n],0x14,0))}
 function ledBk(c){if(LON&&wch)led(c16(0x17,c,0,0,0x14,1))}
 function ledWave(){if(LON&&wch)led(c16(0x11,[255,0,0],[0,0,255],0x10,5,0))}
-function ledT(){if(!LON||!wch||!G)return;const a=Array(20).fill(0),g=G.g;if(g.id=='cri'||g.id=='cut'){for(let n=15;n<=20;n++)a[n-1]=5}else if(g.tgt){const t=g.tgt(G.S[G.cur],G.rd);if(t>=1&&t<=20)a[t-1]=5}led(a)}
+function ledT(){if(!LON||!wch||!G)return;const a=Array(20).fill(0),g=G.g;if(['cri','cut','nsc','tcr'].includes(g.id)){for(let n=15;n<=20;n++)a[n-1]=5}else if(g.tgt){const t=g.tgt(G.S[G.cur],rmap(g,G.rd));if(t>=1&&t<=20)a[t-1]=5}led(a)}
 function ledTest(){if(!wch){alert('Connecte d’abord la cible.');return}led(c16(0x14,[0,255,0],0,0,0x14,1));setTimeout(()=>led(Array(20).fill(0)),1500)}
 function lg(m){LOG.push(m);const l=$('log');if(l)l.textContent=LOG.slice(-6).join('\n');const t=$('lt');if(t&&$('ml').classList.contains('o'))t.value=LOG.join('\n')}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 function onNote(e){const v=e.target.value,b=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);const r=parse(b);
  lg('RX '+[...b].join('-')+' | '+String.fromCharCode(...b).replace(/[^\x20-\x7e]/g,'.')+(r?(r.btn?' → BOUTON':' → '+(r.n==0?'raté':(r.m==3?'T':r.m==2?'D':'S')+r.n)):' → inconnu'));
  if(r){if(r.btn){if(G&&G.d>0&&!G.over&&G.win<0){next();draw()}}else hit(r.n,r.m)}}
+let RN=(()=>{try{return JSON.parse(localStorage.rn||'{}')}catch(e){return{}}})();
+function rmap(g,r){return g.id=='sh'||g.id=='bb'?((r-1)%20)+1:g.id=='hi'?((r-1)%9)+1:g.id=='gf'?((r-1)%18)+1:r}
+function pre(id){const g=GM[id];if(!g.R){start(id);return}const mx=id=='bo'?21:id=='gf'?18:50;
+ $('mn').querySelector('.box').innerHTML='<h3>'+g.i+' '+g.n+'</h3><div class="row"><label>Nombre de tours</label><input type="number" id="nr" min="1" max="'+mx+'" value="'+(RN[id]||g.R)+'" style="width:90px"><small>(défaut '+g.R+', max '+mx+')</small></div><div class="row"><button onclick="goN(\''+id+'\','+mx+')">▶ Lancer</button><button onclick="cl()">Annuler</button></div>';op('mn')}
+function goN(id,mx){let v=Math.round(+$('nr').value)||GM[id].R;v=Math.max(1,Math.min(mx,v));RN[id]=v;try{localStorage.rn=JSON.stringify(RN)}catch(e){}cl();start(id)}
+let TEAMS=+(()=>{try{return localStorage.teams}catch(e){return 0}})()||0;
+function tgm(){TEAMS=TEAMS>=4?0:(TEAMS?TEAMS+1:2);try{localStorage.teams=TEAMS}catch(e){}home(true)}
+function who(){const p=G.ps[G.cur];return p&&p.members?p.members[(G.rd-1)%p.members.length]:null}
+let DOUT=(()=>{try{return localStorage.dout!=='0'}catch(e){return true}})();
+function tgd(){DOUT=!DOUT;try{localStorage.dout=DOUT?1:0}catch(e){}home(true)}
 const TO=(p,ms,l)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('délai dépassé : '+l)),ms))]);
 async function ble(){if(!navigator.bluetooth){alert('Bluetooth Web indisponible ici. Ouvre la page dans Chrome (Android/ordinateur), hébergée en HTTPS.');return}
  try{dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SVC,...xsv(),'battery_service','device_information']})}catch(e){lg('Choix annulé : '+e.message);return}
