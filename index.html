@@ -35,7 +35,7 @@ button{cursor:pointer}button:active{background:var(--c);color:#000}
 .pop.s{display:grid;animation:p .9s ease-out}@keyframes p{from{transform:scale(.3);opacity:0}30%{opacity:1}to{transform:scale(1.4);opacity:0}}
 </style></head><body>
 <h1 id="ttl"></h1>
-<div id="ver" style="text-align:center;font-size:11px;opacity:.6">version 9</div>
+<div id="ver" style="text-align:center;font-size:11px;opacity:.6">version 10</div>
 
 <div class="bar">
 <button onclick="home()">⌂ Menu</button><button onclick="ble()" id="bb">◉ Connecter la cible</button>
@@ -257,11 +257,13 @@ function tgm(){TEAMS=TEAMS>=4?0:(TEAMS?TEAMS+1:2);try{localStorage.teams=TEAMS}c
 function who(){const p=G.ps[G.cur];return p&&p.members?p.members[(G.rd-1)%p.members.length]:null}
 let DOUT=(()=>{try{return localStorage.dout!=='0'}catch(e){return true}})();
 function tgd(){DOUT=!DOUT;try{localStorage.dout=DOUT?1:0}catch(e){}home(true)}
+addEventListener('pagehide',()=>{try{if(dev&&dev.gatt&&dev.gatt.connected)dev.gatt.disconnect()}catch(e){}});
 const TO=(p,ms,l)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('délai dépassé : '+l)),ms))]);
 async function ble(){if(!navigator.bluetooth){alert('Bluetooth Web indisponible ici. Ouvre la page dans Chrome (Android/ordinateur), hébergée en HTTPS.');return}
+ if(dev&&dev.gatt&&dev.gatt.connected){try{dev.gatt.disconnect()}catch(e){}return}
  try{dev=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:[SVC,...xsv(),'battery_service','device_information']})}catch(e){lg('Choix annulé : '+e.message);return}
  lg('Appareil : '+(dev.name||'?'));$('bb').textContent='… connexion';
- dev.addEventListener('gattserverdisconnected',()=>{$('bb').textContent='◉ Connecter la cible';wch=null;lg('Déconnecté')});
+ dev.ongattserverdisconnected=()=>{$('bb').textContent='◉ Connecter la cible';wch=null;lg('Déconnecté')};
  let ok=0;
  for(let att=1;att<=3&&!ok;att++){
   try{lg('Connexion '+att+'/3');chs=[];wch=null;
@@ -270,11 +272,11 @@ async function ble(){if(!navigator.bluetooth){alert('Bluetooth Web indisponible 
    const cl=await TO(svc.getCharacteristics(),8000,'caractéristiques');
    for(const c of cl){chs.push(c);const pr=['read','write','writeWithoutResponse','notify','indicate'].filter(k=>c.properties[k]);lg(' Char '+c.uuid+' : '+pr.join(','));if(c.properties.write||c.properties.writeWithoutResponse)wch=c}
    for(const c of cl){if(!(c.properties.notify||c.properties.indicate))continue;
-    c.addEventListener('characteristicvaluechanged',onNote);lg(' Activation de l’écoute '+c.uuid.slice(0,8)+'…');
-    try{await TO(c.startNotifications(),8000,'écoute');ok++;lg(' Écoute activée')}
-    catch(e){lg(' Écoute échec : '+e.message);try{const d=await TO(c.getDescriptors(),4000,'descripteurs');lg(' Descripteurs : '+d.map(x=>x.uuid.slice(0,8)).join(',')+' (vide = aucun)')}catch(e2){lg(' Descripteurs : '+e2.message)}}}
+    c.oncharacteristicvaluechanged=onNote;lg(' Activation de l’écoute '+c.uuid.slice(0,8)+'…');
+    try{await TO(c.startNotifications(),20000,'écoute');ok++;lg(' Écoute activée')}
+    catch(e){lg(' Écoute échec : '+e.message)}}
    if(!ok)throw new Error('aucune écoute')
-  }catch(e){lg('Échec '+att+'/3 : '+e.message);try{dev.gatt.disconnect()}catch(_){}await wait(1500)}}
+  }catch(e){lg('Échec '+att+'/3 : '+e.message);try{dev.gatt.disconnect()}catch(_){}await wait(3500)}}
  if(ok){$('bb').textContent='✔ '+(dev.name||'Cible')+' (écoute)';lg('Prêt : lance une fléchette');ledBk([0,200,255])}
  else{$('bb').textContent='⚠ cible sans écoute';lg('Éteins puis rallume la cible, ferme les autres applis Bluetooth (Grandarts…), puis réessaie.')}}
 $('ttl').textContent=APP;dbReady.then(()=>apply('menu'));
