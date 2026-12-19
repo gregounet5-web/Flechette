@@ -35,6 +35,20 @@ button{cursor:pointer}button:active{background:var(--c);color:#000}
 .tile .big2{font-size:56px;line-height:1;filter:drop-shadow(0 0 10px var(--c))}
 .tile b{display:block;margin-top:8px;letter-spacing:.12em;font-size:14px}
 .tile small{display:block;opacity:.75;margin-top:3px;font-size:11px}
+.hub{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:start;margin-top:8px}
+.panels{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.pn{position:relative;min-height:clamp(190px,40vh,300px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);border-radius:6px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:10px 4px}
+.pn:active{background:rgba(255,255,255,.2)}
+.pn .pi{width:92px;height:92px;display:flex;align-items:center;justify-content:center;font-size:70px;line-height:1;filter:drop-shadow(0 0 10px rgba(255,255,255,.35))}
+.pn .pi img{width:100%;height:100%;object-fit:contain}
+.pn b{margin-top:14px;letter-spacing:.06em;font-size:15px}
+.pn small{opacity:.7;font-size:11px;margin-top:4px;max-width:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side{display:flex;flex-direction:column;gap:14px;align-items:center}
+.rb{width:54px;height:54px;border-radius:50%;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-size:24px;background:#000a;cursor:pointer;overflow:hidden;padding:0}
+.rb img{width:100%;height:100%;object-fit:cover}
+.banner{background:#c4122f;border-radius:4px;padding:10px 12px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.banner button{background:#0006;border-color:#fff8;box-shadow:none;font-size:13px}
+@media(max-width:640px){.panels{grid-template-columns:1fr 1fr}.hub{grid-template-columns:1fr}.side{flex-direction:row;justify-content:center;order:-1}}
 .card{position:relative}.ed{position:absolute;top:6px;right:6px;cursor:pointer;font-size:15px;padding:1px 6px;border:1px solid var(--m);border-radius:8px;background:#000a}.vid{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:8}.vid.o{display:grid}.vid video{max-width:92vw;max-height:80vh;border:2px solid var(--m);border-radius:14px;box-shadow:0 0 40px var(--m)}
 .big{font-size:min(26vw,150px);line-height:1;text-align:center;color:var(--c);text-shadow:0 0 25px var(--c);margin:4px 0}.help{text-align:center;background:linear-gradient(90deg,#ff2bd666,#00f0ff66);border:1px solid var(--m);border-radius:12px;padding:8px;margin:6px 0;font-size:18px}.tb{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}.tb td,.tb th{border-bottom:1px solid #345;padding:4px;text-align:center}.led{height:6px;border-radius:3px;margin:6px 0;background:linear-gradient(90deg,var(--c),var(--m),var(--c));background-size:200%;animation:l 2s linear infinite;display:none}
 .led.on{display:block}@keyframes l{to{background-position:200%}}
@@ -42,9 +56,8 @@ button{cursor:pointer}button:active{background:var(--c);color:#000}
 .pop.s{display:grid;animation:p .9s ease-out}@keyframes p{from{transform:scale(.3);opacity:0}30%{opacity:1}to{transform:scale(1.4);opacity:0}}
 </style></head><body>
 <video id="bgv" muted loop playsinline autoplay style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;display:none;filter:brightness(.65)"></video>
-<div style="display:flex;justify-content:flex-end"><button onclick="ble()" id="bb" class="sm">◉ Connecter la cible</button></div>
-<h1 id="ttl"></h1>
-<div id="ver" style="text-align:center;font-size:11px;opacity:.6">version 12</div>
+<div style="display:flex;align-items:center;gap:8px"><h1 id="ttl" style="flex:1;margin:4px 0"></h1><button onclick="ble()" id="bb" class="sm">◉ Connecter la cible</button></div>
+<div id="ver" style="text-align:left;font-size:11px;opacity:.6">version 13</div>
 
 <div class="bar" id="tb" style="display:none">
 <button onclick="home()">⌂ Menu</button><button onclick="games()">🎮 Jeux</button>
@@ -149,12 +162,16 @@ GAMES.push(...NEWG);GAMES.sort((a,b)=>ORD.indexOf(a.id)-ORD.indexOf(b.id));
 const GM=Object.fromEntries(GAMES.map(g=>[g.id,g]));
 let G=null,sel=[];
 let VIEW='hub';
-function setV(v){VIEW=v;$('tb').style.display=v=='hub'?'none':'flex';$('ttl').style.fontSize=v=='hub'?'34px':'22px';$('ver').style.display=v=='hub'?'block':'none'}
+function setV(v){VIEW=v;$('tb').style.display=v=='hub'?'none':'flex';$('ttl').style.fontSize=v=='hub'?'34px':'22px';$('ttl').style.textAlign=v=='hub'?'left':'center';$('ver').style.display=v=='hub'?'block':'none'}
 function ren(){if(VIEW=='hub')home(true);else if(VIEW=='games')games()}
-function tile(i,t,sub,f){return '<div class="tile" onclick="'+f+'"><div class="big2">'+i+'</div><b>'+t+'</b><small>'+sub+'</small></div>'}
+function panel(id,col,em,t,sub,f){return '<div class="pn" onclick="'+f+'"><label class="ed" onclick="event.stopPropagation()">✎<input type="file" accept="image/*" hidden onchange="seti(\''+id+'\',this)"></label><span class="ed" id="x_'+id+'" style="right:40px;display:none" onclick="event.stopPropagation();rsi(\''+id+'\')">✕</span><div class="pi" id="'+id+'">'+em+'</div><b style="color:'+col+'">'+t+'</b><small>'+sub+'</small></div>'}
 function home(skip){G=null;if(!skip&&cur!=='menu')apply('menu');setV('hub');$('ttl').textContent=APP;
- const nm=sel.map(i=>P[i]&&P[i].n).filter(Boolean).join(', ').replace(/</g,'&lt;');
- $('app').innerHTML='<div class="tiles">'+tile('🎮','JEUX',GAMES.length+' jeux','games()')+tile('👤','JOUEURS',nm||'Ajouter / choisir',"op('mp')")+tile('📊','STATS','Joueurs et parties','stats()')+tile('⚙️','RÉGLAGES','Fonds, sons, vidéos',"op('ms')")+tile('🎯','SORTIE 301-1001',DOUT?'Sur un double':'Libre','tgd()')+tile('👥','ÉQUIPES',TEAMS?TEAMS+' équipes':'Non','tgm()')+'</div><div style="text-align:center"><button class="sm" onclick="opl()">📋 Log Bluetooth</button></div>'}
+ const nm=sel.map(i=>P[i]&&P[i].n).filter(Boolean).join(', ').replace(/</g,'&lt;');const p0=sel.length&&P[sel[0]];
+ const pan=panel('hub_play','#ff3b3b','🎯','JOUER',GAMES.length+' jeux',"games()")+panel('hub_players','#1ea7ff','👥','JOUEURS',nm||'Ajouter / choisir',"op('mp')")+panel('hub_stats','#19e35a','📈','STATS','Joueurs et parties',"stats()")+panel('hub_set','#ffb000','⚙️','RÉGLAGES','Fonds, sons, vidéos',"op('ms')");
+ const side='<div class="rb" onclick="op(\'mp\')" title="Joueurs">'+(p0&&p0.ph?'<img src="'+p0.ph+'">':'👤')+'</div><div class="rb" onclick="op(\'mp\')" title="Ajouter un joueur">＋</div><div class="rb" onclick="opl()" title="Log Bluetooth">📋</div>';
+ const ban='<div class="banner"><div><button onclick="tgd()">🎯 Sortie 301-1001 : '+(DOUT?'sur un double':'libre')+'</button> <button onclick="tgm()">👥 Équipes : '+(TEAMS?TEAMS:'Non')+'</button></div><a onclick="games()" style="cursor:pointer">'+GAMES.length+' jeux disponibles &gt;</a></div>';
+ $('app').innerHTML='<div class="hub"><div><div class="panels">'+pan+'</div>'+ban+'</div><div class="side">'+side+'</div></div>';
+ ['hub_play','hub_players','hub_stats','hub_set'].forEach(async id=>{const b=await get(id+':ic');if(b&&VIEW=='hub'&&$(id)){$(id).innerHTML='<img src="'+URL.createObjectURL(b)+'">';$('x_'+id).style.display='inline'}})}
 function games(){G=null;setV('games');$('ttl').textContent=APP;
  $('app').innerHTML='<div class="bar"><b>Joueurs :</b><span id="selp"></span></div><div style="font-size:12px;opacity:.75;margin-bottom:6px">Sortie 301-1001 : '+(DOUT?'sur un double':'libre')+' · Équipes : '+(TEAMS?TEAMS:'non')+'</div><div class="grid" id="gg"></div>';
  pl();GAMES.forEach(async g=>{const ic=await get(g.id+':ic');const d=document.createElement('div');d.className='card';d.onclick=()=>pre(g.id);
