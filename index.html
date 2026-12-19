@@ -83,7 +83,7 @@ button{cursor:pointer}button:active{background:var(--c);color:#000}
 </style></head><body>
 <video id="bgv" muted loop playsinline autoplay style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;display:none;filter:brightness(.65)"></video>
 <div id="hd"><div></div><h1 id="ttl"></h1><div class="cn"><span id="bi" class="bi" onclick="ble()" title="Cible : rouge = non connectée, verte = connectée"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="47" fill="#000" fill-opacity=".55" stroke="currentColor" stroke-width="5"/><g stroke="currentColor" stroke-width="1.6" opacity=".55"><line x1="50" y1="3" x2="50" y2="97" transform="rotate(9 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(27 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(45 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(63 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(81 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(99 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(117 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(135 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(153 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(171 50 50)"/></g><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="24" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="12" fill="currentColor" fill-opacity=".35"/><circle cx="50" cy="50" r="5" fill="currentColor"/></svg></span><button onclick="ble()" id="bb" class="sm">◉ Connecter la cible</button></div></div>
-<div id="ver" style="text-align:center;font-size:11px;opacity:.6">version 22</div>
+<div id="ver" style="text-align:center;font-size:11px;opacity:.6">version 23</div>
 
 <div class="bar" id="tb" style="display:none">
 <button onclick="home()">⌂ Menu</button><button onclick="games()">🎮 Jeux</button>
@@ -344,21 +344,22 @@ document.addEventListener('pointerdown',wake,{passive:true});
 const TO=(p,ms,l)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('délai dépassé : '+l)),ms))]);
 let rcN=0,manual=false,busy=false;
 async function conn(){busy=true;$('bb').textContent='… connexion';bst(0);let ok=0;
- for(let att=1;att<=3&&!ok;att++){
-  try{lg('Connexion '+att+'/3');chs=[];wch=null;
-   const sv=await TO(dev.gatt.connect(),10000,'connexion');lg('GATT connecté');await wait(1000);
+ for(let att=1;att<=4&&!ok;att++){
+  try{lg('Connexion '+att+'/4');chs=[];wch=null;
+   const sv=await TO(dev.gatt.connect(),10000,'connexion');lg('GATT connecté');await wait(att>=3?3000:1000);
    const svc=await TO(sv.getPrimaryService(SVC),8000,'service');
    const cl=await TO(svc.getCharacteristics(),8000,'caractéristiques');
    for(const c of cl){chs.push(c);const pr=['read','write','writeWithoutResponse','notify','indicate'].filter(k=>c.properties[k]);lg(' Char '+c.uuid+' : '+pr.join(','));if(c.properties.write||c.properties.writeWithoutResponse)wch=c}
+   if(att>=2&&wch){try{const z=new Uint8Array(20);await TO(wch.properties.writeWithoutResponse&&wch.writeValueWithoutResponse?wch.writeValueWithoutResponse(z):wch.writeValue(z),6000,'écriture');lg(' Commande de test envoyée (lumières éteintes)')}catch(e){lg(' Écriture échec : '+e.message)}}
    for(const c of cl){if(!(c.properties.notify||c.properties.indicate))continue;
     c.oncharacteristicvaluechanged=onNote;lg(' Activation de l’écoute '+c.uuid.slice(0,8)+'…');
-    try{await TO(c.startNotifications(),20000,'écoute');ok++;lg(' Écoute activée')}
+    try{await TO(c.startNotifications(),12000,'écoute');ok++;lg(' Écoute activée')}
     catch(e){lg(' Écoute échec : '+e.message)}}
    if(!ok)throw new Error('aucune écoute')
-  }catch(e){lg('Échec '+att+'/3 : '+e.message);try{dev.gatt.disconnect()}catch(_){}await wait(3500)}}
+  }catch(e){lg('Échec '+att+'/4 : '+e.message);try{dev.gatt.disconnect()}catch(_){}await wait(3500)}}
  busy=false;
  if(ok){rcN=0;$('bb').textContent='✔ '+(dev.name||'Cible')+' (écoute)';bst(1);lg('Prêt : lance une fléchette');ledBk([0,200,255])}
- else{$('bb').textContent='⚠ cible sans écoute';bst(0);lg('Éteins puis rallume la cible, ferme les autres applis Bluetooth (Grandarts…), puis réessaie.');dev=null}}
+ else{$('bb').textContent='⚠ cible sans écoute';bst(0);lg('Échec : 1) arrête de force l’appli GranBoard/GranDarts (Réglages Android > Applis > Forcer l’arrêt) 2) coupe/rallume le Bluetooth du téléphone 3) débranche/rebranche la cible 4) accepte toute demande d’association Bluetooth');dev=null}}
 async function ble(){if(!navigator.bluetooth){alert('Bluetooth Web indisponible ici. Ouvre la page dans Chrome (Android/ordinateur), hébergée en HTTPS.');return}
  if(busy)return;
  if(dev&&dev.gatt&&dev.gatt.connected){manual=true;try{dev.gatt.disconnect()}catch(e){}return}
