@@ -36,7 +36,7 @@ button{cursor:pointer}button:active{background:var(--c);color:#000}
 .tile b{display:block;margin-top:8px;letter-spacing:.12em;font-size:14px}
 .tile small{display:block;opacity:.75;margin-top:3px;font-size:11px}
 .hub{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:start;margin-top:8px}
-.panels{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.panels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
 .pn{position:relative;min-height:clamp(190px,40vh,300px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);border-radius:6px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:10px 4px}
 .pn:active{background:rgba(255,255,255,.2)}
 .pn .pi{width:92px;height:92px;display:flex;align-items:center;justify-content:center;font-size:70px;line-height:1;filter:drop-shadow(0 0 10px rgba(255,255,255,.35))}
@@ -48,12 +48,17 @@ button{cursor:pointer}button:active{background:var(--c);color:#000}
 .rb img{width:100%;height:100%;object-fit:cover}
 .banner{background:#c4122f;border-radius:4px;padding:10px 12px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .banner button{background:#0006;border-color:#fff8;box-shadow:none;font-size:13px}
-@media(max-width:640px){.panels{grid-template-columns:1fr 1fr}.hub{grid-template-columns:1fr}.side{flex-direction:row;justify-content:center;order:-1}}
+@media(max-width:640px){.panels{grid-template-columns:repeat(3,1fr);gap:8px}.pn .pi{width:62px;height:62px;font-size:46px}.pn b{font-size:12px}.hub{grid-template-columns:1fr}.side{flex-direction:row;justify-content:center;order:-1}}
 .bi{display:inline-flex;width:30px;height:30px;color:#ff2b2b;filter:drop-shadow(0 0 5px currentColor);cursor:pointer;transition:color .3s;flex:none}.bi.on{color:#19e35a}.bi svg{width:100%;height:100%}
 .card .ic{font-size:62px;height:78px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 8px rgba(0,240,255,.4))}
 .card .ic img{height:78px;width:78px;object-fit:cover;border-radius:16px}
 .card{padding:16px 8px;font-size:14px}
 .gh{margin:20px 0 8px;font-size:14px;letter-spacing:.14em;color:var(--c);display:flex;align-items:center;gap:8px;border-bottom:1px solid rgba(0,240,255,.3);padding-bottom:5px}.gh small{opacity:.6;font-size:11px}
+#hd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+#hd h1{margin:4px 0;text-align:center;letter-spacing:.2em}
+#hd .cn{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+@media(max-width:640px){#hd{grid-template-columns:1fr}#hd>div:first-child{display:none}#hd .cn{order:-1}}
+.ed{z-index:3}
 .card{position:relative}.ed{position:absolute;top:6px;right:6px;cursor:pointer;font-size:15px;padding:1px 6px;border:1px solid var(--m);border-radius:8px;background:#000a}.vid{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:8}.vid.o{display:grid}.vid video{max-width:92vw;max-height:80vh;border:2px solid var(--m);border-radius:14px;box-shadow:0 0 40px var(--m)}
 .big{font-size:min(26vw,150px);line-height:1;text-align:center;color:var(--c);text-shadow:0 0 25px var(--c);margin:4px 0}.help{text-align:center;background:linear-gradient(90deg,#ff2bd666,#00f0ff66);border:1px solid var(--m);border-radius:12px;padding:8px;margin:6px 0;font-size:18px}.tb{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}.tb td,.tb th{border-bottom:1px solid #345;padding:4px;text-align:center}.led{height:6px;border-radius:3px;margin:6px 0;background:linear-gradient(90deg,var(--c),var(--m),var(--c));background-size:200%;animation:l 2s linear infinite;display:none}
 .led.on{display:block}@keyframes l{to{background-position:200%}}
@@ -61,8 +66,8 @@ button{cursor:pointer}button:active{background:var(--c);color:#000}
 .pop.s{display:grid;animation:p .9s ease-out}@keyframes p{from{transform:scale(.3);opacity:0}30%{opacity:1}to{transform:scale(1.4);opacity:0}}
 </style></head><body>
 <video id="bgv" muted loop playsinline autoplay style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;display:none;filter:brightness(.65)"></video>
-<div style="display:flex;align-items:center;gap:8px"><h1 id="ttl" style="flex:1;margin:4px 0"></h1><span id="bi" class="bi" onclick="ble()" title="Cible : rouge = non connectée, verte = connectée"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="47" fill="#000" fill-opacity=".55" stroke="currentColor" stroke-width="5"/><g stroke="currentColor" stroke-width="1.6" opacity=".55"><line x1="50" y1="3" x2="50" y2="97" transform="rotate(9 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(27 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(45 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(63 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(81 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(99 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(117 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(135 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(153 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(171 50 50)"/></g><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="24" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="12" fill="currentColor" fill-opacity=".35"/><circle cx="50" cy="50" r="5" fill="currentColor"/></svg></span><button onclick="ble()" id="bb" class="sm">◉ Connecter la cible</button></div>
-<div id="ver" style="text-align:left;font-size:11px;opacity:.6">version 15</div>
+<div id="hd"><div></div><h1 id="ttl"></h1><div class="cn"><span id="bi" class="bi" onclick="ble()" title="Cible : rouge = non connectée, verte = connectée"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="47" fill="#000" fill-opacity=".55" stroke="currentColor" stroke-width="5"/><g stroke="currentColor" stroke-width="1.6" opacity=".55"><line x1="50" y1="3" x2="50" y2="97" transform="rotate(9 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(27 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(45 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(63 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(81 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(99 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(117 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(135 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(153 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(171 50 50)"/></g><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="24" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="12" fill="currentColor" fill-opacity=".35"/><circle cx="50" cy="50" r="5" fill="currentColor"/></svg></span><button onclick="ble()" id="bb" class="sm">◉ Connecter la cible</button></div></div>
+<div id="ver" style="text-align:center;font-size:11px;opacity:.6">version 17</div>
 
 <div class="bar" id="tb" style="display:none">
 <button onclick="home()">⌂ Menu</button><button onclick="games()">🎮 Jeux</button>
@@ -167,16 +172,16 @@ GAMES.push(...NEWG);GAMES.sort((a,b)=>ORD.indexOf(a.id)-ORD.indexOf(b.id));
 const GM=Object.fromEntries(GAMES.map(g=>[g.id,g]));
 let G=null,sel=[];
 let VIEW='hub';
-function setV(v){VIEW=v;$('tb').style.display=v=='hub'?'none':'flex';$('ttl').style.fontSize=v=='hub'?'34px':'22px';$('ttl').style.textAlign=v=='hub'?'left':'center';$('ver').style.display=v=='hub'?'block':'none'}
+function setV(v){VIEW=v;$('tb').style.display=v=='hub'?'none':'flex';$('ttl').style.fontSize=v=='hub'?'clamp(22px,8vw,34px)':'22px';$('ver').style.display=v=='hub'?'block':'none'}
 function ren(){if(VIEW=='hub')home(true);else if(VIEW=='games')games()}
 function panel(id,col,em,t,sub,f){return '<div class="pn" onclick="'+f+'"><label class="ed" onclick="event.stopPropagation()">✎<input type="file" accept="image/*" hidden onchange="seti(\''+id+'\',this)"></label><span class="ed" id="x_'+id+'" style="right:40px;display:none" onclick="event.stopPropagation();rsi(\''+id+'\')">✕</span><div class="pi" id="'+id+'">'+em+'</div><b style="color:'+col+'">'+t+'</b><small>'+sub+'</small></div>'}
 function home(skip){G=null;if(!skip&&cur!=='menu')apply('menu');setV('hub');$('ttl').textContent=APP;
  const nm=sel.map(i=>P[i]&&P[i].n).filter(Boolean).join(', ').replace(/</g,'&lt;');const p0=sel.length&&P[sel[0]];
- const pan=panel('hub_play','#ff3b3b','🎯','JOUER',GAMES.length+' jeux',"games()")+panel('hub_players','#1ea7ff','👥','JOUEURS',nm||'Ajouter / choisir',"op('mp')")+panel('hub_stats','#19e35a','📈','STATS','Joueurs et parties',"stats()")+panel('hub_set','#ffb000','⚙️','RÉGLAGES','Fonds, sons, vidéos',"op('ms')");
- const side='<div class="rb" onclick="op(\'mp\')" title="Joueurs">'+(p0&&p0.ph?'<img src="'+p0.ph+'">':'👤')+'</div><div class="rb" onclick="op(\'mp\')" title="Ajouter un joueur">＋</div><div class="rb" onclick="opl()" title="Log Bluetooth">📋</div>';
+ const pan=panel('hub_play','#ff3b3b','🎯','JOUER',(nm?nm+' · ':'')+GAMES.length+' jeux',"games()")+panel('hub_stats','#19e35a','📈','STATS','Joueurs et parties',"stats()")+panel('hub_set','#ffb000','⚙️','RÉGLAGES','Fonds, sons, vidéos',"op('ms')");
+ const side='<div class="rb" onclick="op(\'mp\')" title="Ajouter un joueur">＋</div><div class="rb" onclick="opl()" title="Log Bluetooth">📋</div>';
  const ban='<div class="banner"><div><button onclick="tgd()">🎯 Sortie 301-1001 : '+(DOUT?'sur un double':'libre')+'</button> <button onclick="tgm()">👥 Équipes : '+(TEAMS?TEAMS:'Non')+'</button></div><a onclick="games()" style="cursor:pointer">'+GAMES.length+' jeux disponibles &gt;</a></div>';
  $('app').innerHTML='<div class="hub"><div><div class="panels">'+pan+'</div>'+ban+'</div><div class="side">'+side+'</div></div>';
- ['hub_play','hub_players','hub_stats','hub_set'].forEach(async id=>{const b=await get(id+':ic');if(b&&VIEW=='hub'&&$(id)){$(id).innerHTML='<img src="'+URL.createObjectURL(b)+'">';$('x_'+id).style.display='inline'}})}
+ ['hub_play','hub_stats','hub_set'].forEach(async id=>{const b=await get(id+':ic');if(b&&VIEW=='hub'&&$(id)){$(id).innerHTML='<img src="'+URL.createObjectURL(b)+'">';$('x_'+id).style.display='inline'}})}
 const CATS=[['🎯','X01',['x301','x501','x701','x901','x1001','x1101','x1501']],['🧿','CRICKET',['cri','cut','nsc','tcr']],['🕐','TOUR DE L’HORLOGE',['rc','rcd','rct']],['🏁','MANCHES & POINTS',['cu','ccu','sh','bb','hi','bo','gf']],['🏋️','ENTRAÎNEMENT',['c121','t20','tbl','hat']],['🎉','SOIRÉE',['fiv','kick','kil']]];
 function games(){G=null;setV('games');$('ttl').textContent=APP;
  const used=CATS.flatMap(c=>c[2]),rest=GAMES.map(g=>g.id).filter(id=>!used.includes(id)),cats=rest.length?CATS.concat([['🎮','AUTRES',rest]]):CATS;
