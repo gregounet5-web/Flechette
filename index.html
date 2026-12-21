@@ -83,7 +83,7 @@ button{cursor:pointer}button:active{background:var(--c);color:#000}
 </style></head><body>
 <video id="bgv" muted loop playsinline autoplay style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;display:none;filter:brightness(.65)"></video>
 <div id="hd"><div></div><h1 id="ttl"></h1><div class="cn"><span id="bi" class="bi" onclick="ble()" title="Cible : rouge = non connectée, verte = connectée"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="47" fill="#000" fill-opacity=".55" stroke="currentColor" stroke-width="5"/><g stroke="currentColor" stroke-width="1.6" opacity=".55"><line x1="50" y1="3" x2="50" y2="97" transform="rotate(9 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(27 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(45 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(63 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(81 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(99 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(117 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(135 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(153 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(171 50 50)"/></g><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="24" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="12" fill="currentColor" fill-opacity=".35"/><circle cx="50" cy="50" r="5" fill="currentColor"/></svg></span><button onclick="ble()" id="bb" class="sm">◉ Connecter la cible</button></div></div>
-<div id="ver" style="text-align:center;font-size:11px;opacity:.6">version 27</div>
+<div id="ver" style="text-align:center;font-size:11px;opacity:.6">version 28</div>
 
 <div class="bar" id="tb" style="display:none">
 <button onclick="home()">⌂ Menu</button><button onclick="games()">🎮 Jeux</button>
@@ -166,7 +166,7 @@ const GAMES=[mkX(301),mkX(501),mkX(701),mkX(1001),cri(0),cri(1),
  rnd('sh','Shanghai','🏮',7,()=>({p:0,h:[]}),r=>r,(s,n,m,G,r)=>{if(n==r){s.p+=n*m;s.h.push(m);if([1,2,3].every(x=>s.h.includes(x)))G.win=G.cur}},s=>{s.h=[]}),
  rnd('bb','Baseball','⚾',9,()=>({p:0}),r=>r,(s,n,m,G,r)=>{if(n==r)s.p+=m}),
  rnd('hi','Half-It','✂️',9,()=>({p:40,ok:0}),r=>['15','16','17','18','19','20','Double','Triple','Bull'][r-1],(s,n,m,G,r)=>{const t=[15,16,17,18,19,20,'D','T',25][r-1];if(t=='D'?m==2:t=='T'?m==3:n==t){s.p+=n*m;s.ok=1}},s=>{if(!s.ok)s.p=Math.floor(s.p/2);s.ok=0}),
- rnd('bo','Bob’s 27','🧮',21,()=>({p:27,ok:0}),r=>'D'+(r<21?r:'Bull'),(s,n,m,G,r)=>{if(m==2&&n==(r<21?r:25)){s.p+=n*2;s.ok=1}},(s,r)=>{if(!s.ok)s.p-=2*(r<21?r:25);s.ok=0})
+ rnd('bo','Bob’s 27','🧮',21,()=>({p:27,ok:0}),r=>'D'+(r<21?r:'Bull'),(s,n,m,G,r)=>{if(m==2&&n==(r<21?r:25)){s.p+=n*2;s.ok=1}},(s,r,G)=>{if(!s.ok)s.p-=2*(r<21?r:25);s.ok=0;if(s.p<=0){s.dead=1;flash('ÉLIMINÉ')}const al=G.S.map((x,j)=>x.dead?-1:j).filter(j=>j>=0);if(G.S.length>1&&al.length==1)G.win=al[0];else if(!al.length)finish()})
 ];
 const K6=[15,16,17,18,19,20],T7=[20,19,18,17,16,15,25];let KN=[];
 const cm=s=>K.map(k=>(k==25?'B':k)+':'+Math.min(s.m[k]||0,3)).join(' ');
@@ -191,14 +191,44 @@ rnd('hat','Hat Trick','🎩',10,()=>({p:0,b:0}),r=>'Bull',(s,n)=>{if(n==25)s.b++
  score:s=>'❤'+s.l+' · '+s.p+' pts'+(s.dead?' ✝':''),big:s=>'> '+G.top}];
 let HT=[],HR=new Set();
 const hcr=cut=>({id:cut?'hct':'hcr',n:cut?'Hidden Cut Throat':'Hidden Cricket',i:cut?'🕵️':'🔍',
- init:i=>{if(i==0){HT=[...Array(20)].map((_,j)=>j+1).sort(()=>Math.random()-.5).slice(0,6);HT.push(25);HR=new Set()}return{m:{},p:0}},
+ init:i=>{if(i==0){HT=[...Array(20)].map((_,j)=>j+1).sort(()=>Math.random()-.5).slice(0,6);HR=new Set()}return{m:{},p:0}},
  thr(s,n,m,G){if(!HT.includes(n))return;if(!HR.has(n)){HR.add(n);flash('TROUVÉ : '+(n==25?'BULL':n))}
   const o=G.S.filter(x=>x!==s);let c=s.m[n]||0;for(let i=0;i<m;i++){c++;if(c>3){const open=o.filter(x=>(x.m[n]||0)<3);if(open.length){if(cut)open.forEach(x=>x.p+=n);else s.p+=n}}}s.m[n]=Math.min(c,99);
   const closed=HT.every(k=>(s.m[k]||0)>=3);if(closed&&(cut?s.p<=Math.min(...o.map(x=>x.p)):s.p>=Math.max(...o.map(x=>x.p))))G.win=G.cur},
  score:s=>{const r=HT.filter(k=>HR.has(k)).sort((a,b)=>b-a);return s.p+' | '+r.map(k=>(k==25?'B':k)+':'+Math.min(s.m[k]||0,3)).join(' ')+(r.length<HT.length?' ?×'+(HT.length-r.length):'')}});
 let TCH=+(()=>{try{return localStorage.tch}catch(e){return 20}})()||20;
-const SOON=[['frz','Freeze 01','🧊'],['mat','Match','🏆'],['wcr','Wild Card Cricket','🃏'],['med','Medley','⚔️'],['dsh','Delta Shoot','🔺'],['mcr','Multiple Cricket','✖️'],['spi','Spider','🕷️'],['sfo','Shoot Force','⚡'],['oni','Oniren','👹'],['thr','Target Horse','🐴'],['pir','Pirates','🏴‍☠️'],['hyb','Hyper Bull','💥'],['fmi','Fun Mission','🎰'],['tre','Treasure Hunt','💰'],['two','Two Line','🔀'],['hid','Hide and Seek','🐾'],['ttt','Tic Tac Toe','⭕']];
+const SOON=[['frz','Freeze 01','🧊'],['mat','Match','🏆'],['med','Medley','⚔️'],['dsh','Delta Shoot','🔺'],['mcr','Multiple Cricket','✖️'],['spi','Spider','🕷️'],['sfo','Shoot Force','⚡'],['oni','Oniren','👹'],['thr','Target Horse','🐴'],['pir','Pirates','🏴‍☠️'],['hyb','Hyper Bull','💥'],['fmi','Fun Mission','🎰'],['tre','Treasure Hunt','💰'],['two','Two Line','🔀'],['hid','Hide and Seek','🐾']];
 NEWG.push(hcr(0),hcr(1),Object.assign({},cri(0),{id:'tmc',n:'Team Cricket',i:'🤝',team:2}),Object.assign(rnd('tch','Target Choice','🎲',10,()=>({p:0}),r=>TCH,(s,n,m)=>{if(n==TCH)s.p+=m}),{pick:1}),...SOON.map(([id,n,i])=>({id,n,i,soon:true,init:()=>({}),thr(){},score:()=>''})));
+let TG=[],PK=[],MN=[],MR=new Set();
+const shuf=a=>a.slice().sort(()=>Math.random()-.5),r20=()=>[...Array(20)].map((_,j)=>j+1);
+const BM=[12,13,14,'D',15,16,17,'T',18,19,20,25];
+const crt=(id,n,i,mk,cut)=>({id,n,i,init:j=>{if(j==0)TG=mk();return{m:{},p:0}},
+ thr(s,n,m,G){if(!TG.includes(n))return;const o=G.S.filter(x=>x!==s);let c=s.m[n]||0;for(let k=0;k<m;k++){c++;if(c>3){const open=o.filter(x=>(x.m[n]||0)<3);if(open.length){if(cut)open.forEach(x=>x.p+=n);else s.p+=n}}}s.m[n]=Math.min(c,99);const cl=TG.every(k=>(s.m[k]||0)>=3);if(cl&&(cut?s.p<=Math.min(...o.map(x=>x.p)):s.p>=Math.max(...o.map(x=>x.p))))G.win=G.cur},
+ score:s=>s.p+' | '+TG.slice().sort((a,b)=>b-a).map(k=>(k==25?'B':k)+':'+Math.min(s.m[k]||0,3)).join(' ')});
+const kk=(id,n,i)=>({id,n,i,init:()=>({p:0,tt:0,t0:0}),ts(s){s.tt=0;s.t0=s.p},thr(s,n,m){s.tt+=n*m},te(s,r,G){s.p+=s.tt;if(s.p>301)s.p=301-(s.p-301);if(s.p<=301){G.S.forEach(o=>{if(o!==s&&o.p===s.p&&s.p>0){o.p=0;flash('ÉLIMINÉ !')}});if(s.p===301)s.w=1}s.tt=0},score:s=>s.p+' / 301'});
+const TL=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+const ttInit=()=>({c:shuf(r20()).slice(0,9),mk:Array.from({length:9},()=>({})),ow:Array(9).fill(-1)});
+const SY=['❌','⭕','🔷','🔶','🟣','🟢','🟡','🟤'];
+NEWG.push(
+ crt('wcr','Wild Card Cricket','🃏',()=>shuf(r20()).slice(0,6).concat([25])),
+ crt('lbc','Low Ball Cricket','⬇️',()=>[1,2,3,4,5,6,25]),
+ Object.assign(crt('pic','Pick-It Cricket','☝️',()=>{const t=[...new Set(PK.filter(x=>x>=1&&x<=20))];for(const b of [20,19,18,17,16,15]){if(t.length>=6)break;if(!t.includes(b))t.push(b)}return t.slice(0,6).concat([25])}),{pickn:1}),
+ Object.assign(rnd('lbl','Low Ball','⬇️',8,()=>({p:0}),null,(s,n,m)=>{s.p+=n*m}),{low:true,miss(s){s.p+=50}}),
+ {id:'c170',n:'170 Checkout',i:'🎲',R:15,init:()=>({p:0,r:170,t0:170,ar:0,ok:0}),ts(s){s.t0=s.r},thr(s,n,m,G){const r=s.r-n*m;if(r<0||r==1||(r==0&&m<2)){s.r=s.t0;G.endT=1;flash('BUST');return}s.r=r;if(r==0){s.p++;s.r=170;s.ok=1;s.ar=0;G.endT=1;flash('RÉUSSI !')}},te(s){if(s.ok)s.ok=0;else{s.ar++;if(s.ar>=3){s.r=170;s.ar=0}}},score:s=>'réussis '+s.p+' · reste '+s.r},
+ {id:'nlv',n:'9 Lives',i:'💚',R:20,init:()=>({p:9,h:0,dead:0}),tgt:r=>r,thr(s,n,m,G,r){if(n==r)s.h=1},te(s,r,G){if(!s.h){s.p--;if(s.p<=0){s.p=0;s.dead=1;flash('ÉLIMINÉ')}}s.h=0;const al=G.S.map((x,j)=>x.dead?-1:j).filter(j=>j>=0);if(G.S.length>1&&al.length==1)G.win=al[0]},score:s=>'❤'+s.p+(s.dead?' ✝':'')},
+ {id:'pri',n:'Prison',i:'⛓️',init:()=>({k:0,j:0,pj:0}),tgt:s=>s.k<20?s.k+1:25,thr(s,n,m,G){if(s.j){if(n==25){s.j=0;flash('LIBÉRÉ !')}return}const t=s.k<20?s.k+1:25;if(n==t){s.k++;if(s.k>20)G.win=G.cur}else s.pj=1},miss(s){if(!s.j)s.pj=1},te(s){if(s.pj){s.j=1;s.pj=0;flash('PRISON')}},score:s=>s.k>20?'FIN':(s.j?'⛓ Bull pour sortir · ':'')+'Cible '+(s.k<20?s.k+1:'BULL'),big:s=>s.j?'BULL':(s.k>20?'FIN':(s.k<20?s.k+1:'BULL'))},
+ rnd('stb','Shoot the Bull','🐂',10,()=>({p:0}),r=>'Bull',(s,n,m)=>{if(n==25)s.p+=25*m}),
+ {id:'n100',n:'9-Dart Century',i:'💯',R:3,init:()=>({p:0,dead:0}),thr(s,n,m,G){s.p+=n*m;if(s.p>100){s.dead=1;flash('ÉLIMINÉ (plus de 100)');G.endT=1}},score:s=>s.p+' / 100'+(s.dead?' ✝':'')},
+ rnd('cu8','Count-Up 15-20 + Bull','🧮',8,()=>({p:0}),null,(s,n,m)=>{if(K.includes(n))s.p+=n*m}),
+ rnd('bmt','Bermuda Triangle','🔺',12,()=>({p:0,ok:0}),r=>{const t=BM[r-1];return t=='D'?'Double':t=='T'?'Triple':t==25?'Bull':t},(s,n,m,G,r)=>{const t=BM[r-1];if(t=='D'?m==2:t=='T'?m==3:n==t){s.p+=n*m;s.ok=1}},s=>{if(!s.ok)s.p=Math.floor(s.p/2);s.ok=0}),
+ rnd('dbo','Double Only','2️⃣',8,()=>({p:0}),null,(s,n,m)=>{if(m==2)s.p+=n*m}),
+ rnd('tro','Triple Only','3️⃣',8,()=>({p:0}),null,(s,n,m)=>{if(m==3)s.p+=n*m}),
+ Object.assign(rnd('scr','Scrambler','🧩',10,()=>({p:0,l:{}}),null,(s,n,m,G)=>{if(n>=1&&n<=20&&!s.l[n]){s.l[n]=1;s.p++;if(s.p>=20)G.win=G.cur}}),{score:s=>s.p+' / 20'}),
+ kk('eli','Elimination (301)','🔪'),
+ {id:'mns',n:'Démineur',i:'💣',R:8,init:i=>{if(i==0){MN=shuf(r20()).slice(0,5);MR=new Set()}return{p:0}},thr(s,n,m){if(MN.includes(n)){s.p-=20;MR.add(n);flash('💥 MINE '+n+' ! −20')}else s.p+=n*m},score:s=>s.p+(MR.size?' | mines : '+[...MR].join(','):'')},
+ {id:'ttt',n:'Tic Tac Toe',i:'⭕',init:()=>({p:0}),thr(s,n,m,G){if(!G.tt)G.tt=ttInit();const t=G.tt,i=t.c.indexOf(n);if(i<0||t.ow[i]>=0)return;t.mk[i][G.cur]=(t.mk[i][G.cur]||0)+m;if(t.mk[i][G.cur]>=3){t.ow[i]=G.cur;s.p++;if(TL.some(l=>l.every(k=>t.ow[k]===G.cur)))G.win=G.cur}},score:s=>'cases : '+s.p,
+  panel(){if(!G.tt)G.tt=ttInit();const t=G.tt;return '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:6px auto;max-width:280px">'+t.c.map((n,i)=>'<div class="pc" style="min-width:0;padding:6px;'+(t.ow[i]>=0?'border-color:var(--m)':'')+'"><b>'+(t.ow[i]>=0?SY[t.ow[i]%8]:n)+'</b><div style="font-size:11px">'+(t.ow[i]>=0?n:Object.keys(t.mk[i]).map(k=>SY[k%8]+t.mk[i][k]).join(' '))+'</div></div>').join('')+'</div>'}}
+);
 const ORD=['x301','x501','x701','x901','x1001','x1101','x1501','cri','cut','nsc','tcr','rc','rcd','rct','cu','ccu','hi','bo','c121','gf','sh','bb','t20','tbl','hat','fiv','kick','kil','bt'];
 GAMES.push(...NEWG);GAMES.sort((a,b)=>ORD.indexOf(a.id)-ORD.indexOf(b.id));
 const GM=Object.fromEntries(GAMES.map(g=>[g.id,g]));
@@ -214,7 +244,7 @@ function home(skip){G=null;if(!skip&&cur!=='menu')apply('menu');setV('hub');$('t
  const ban='<div class="banner"><div><button onclick="tgd()">🎯 Sortie 301-1001 : '+(DOUT?'sur un double':'libre')+'</button> <button onclick="tgm()">👥 Équipes : '+(TEAMS?TEAMS:'Non')+'</button> <button onclick="tgb()">🔘 Changement de joueur : '+(BTNM?'bouton de la cible':'auto')+'</button></div><a onclick="games()" style="cursor:pointer">'+GAMES.filter(g=>!g.soon).length+' jeux jouables &gt;</a></div>';
  $('app').innerHTML='<div class="hub"><div><div class="panels">'+pan+'</div>'+ban+'</div><div class="side">'+side+'</div></div>';
  ['hub_play','hub_stats','hub_set'].forEach(async id=>{const b=await get(id+':ic');if(b&&VIEW=='hub'&&$(id)){$(id).innerHTML='<img src="'+URL.createObjectURL(b)+'">';$('x_'+id).style.display='inline'}})}
-const CATS=[['🎯','01 GAME',['x301','x501','x701','x901','x1001','x1101','x1501','frz','mat']],['🧿','CRICKET',['cri','cut','nsc','tcr','hcr','hct','tmc','wcr']],['⚔️','MEDLEY',['med']],['🏋️','PRACTICE',['cu','ccu','hi','rc','rcd','rct','tch','t20','tbl','hat','bo','c121','gf','dsh','mcr','spi','sfo','oni','thr','pir']],['🎉','PARTY',['bt','kick','fiv','sh','bb','kil','hyb','fmi','tre','two','hid','ttt']]];
+const CATS=[['🎯','01 GAME',['x301','x501','x701','x901','x1001','x1101','x1501','frz','mat']],['🧿','CRICKET',['cri','cut','nsc','tcr','hcr','hct','tmc','wcr','pic','lbc']],['⚔️','MEDLEY',['med']],['🏋️','ENTRAÎNEMENT',['cu','ccu','cu8','hi','bmt','rc','rcd','rct','pri','tch','t20','tbl','hat','stb','dbo','tro','lbl','bo','c121','c170','gf','dsh','mcr','spi','sfo','oni','thr','pir']],['🎉','PARTY',['bt','kick','eli','fiv','sh','bb','kil','nlv','scr','n100','mns','ttt','hyb','fmi','tre','two','hid']]];
 function games(){G=null;setV('games');$('ttl').textContent=APP;
  const used=CATS.flatMap(c=>c[2]),rest=GAMES.filter(g=>!g.soon).map(g=>g.id).filter(id=>!used.includes(id)),cats0=rest.length?CATS.concat([['🎮','AUTRES',rest]]):CATS,cats=cats0.map(([e,t,ids])=>[e,t,ids.filter(id=>GM[id]&&!GM[id].soon)]).filter(c=>c[2].length);
  let h='<div class="bar"><b>Joueurs :</b><span id="selp"></span></div><div style="font-size:12px;opacity:.75;margin-bottom:2px">Sortie 301-1001 : '+(DOUT?'sur un double':'libre')+' · Équipes : '+(TEAMS?TEAMS:'non')+'</div>';
@@ -225,17 +255,17 @@ function pl(){if(!$('selp'))return;$('selp').innerHTML=P.length?P.map((p,i)=>'<b
 function tg(i){sel=sel.includes(i)?sel.filter(x=>x!==i):[...sel,i];pl()}
 function start(id){const g=GM[id];let ps=(sel.length?sel.map(i=>P[i]):[{n:'Joueur 1'}]);const TN=Math.max(TEAMS,g.team||0);
  if(TN>1&&ps.length>=2){const nt=Math.min(TN,ps.length),tm=Array.from({length:nt},()=>[]);ps.forEach((p,i)=>tm[i%nt].push(p));ps=tm.map((m,i)=>({n:'Éq.'+(i+1)+' '+m.map(x=>x.n).join(' & '),ph:(m[0]||{}).ph,members:m}))}
- G={g,ps,S:ps.map((_,i)=>g.init(i)),cur:0,d:0,rd:1,h:[],win:-1,endT:0,dm:1,id,dout:(id=='c121'?true:DOUT),R:g.R?(RN[id]||g.R):0,sd:0,tr:[],last:null,top:30,st:ps.map(()=>({d:0,p:0,tp:0,b:0,n:0,db:0,tr:0}))};G.S.forEach(s=>g.ts&&g.ts(s));
+ G={g,ps,S:ps.map((_,i)=>g.init(i)),cur:0,d:0,rd:1,h:[],win:-1,endT:0,dm:1,id,dout:(id=='c121'||id=='c170'?true:DOUT),R:g.R?(RN[id]||g.R):0,sd:0,tr:[],last:null,top:30,st:ps.map(()=>({d:0,p:0,tp:0,b:0,n:0,db:0,tr:0}))};G.S.forEach(s=>g.ts&&g.ts(s));
  setV('game');$('ttl').textContent=g.n.toUpperCase();apply(id).then(()=>{draw();ledT();turnVid()})}
-function snap(){G.h.push(JSON.stringify({S:G.S,st:G.st,tr:G.tr,last:G.last,top:G.top,cur:G.cur,d:G.d,rd:G.rd,win:G.win}))}
+function snap(){G.h.push(JSON.stringify({S:G.S,st:G.st,tr:G.tr,last:G.last,top:G.top,tt:G.tt,cur:G.cur,d:G.d,rd:G.rd,win:G.win}))}
 function hit(n,m){if(!G||G.win>=0||G.over)return;if(G.hold){flash('✋ Bouton de la cible');return}snap();const g=G.g,s=G.S[G.cur];G.endT=0;
- if(n>0){g.thr(s,n,m,G,rmap(g,G.rd));sfx(m==3?880:m==2?660:440);if(m==3)flash('TRIPLE '+n);else if(m==2&&n==25)flash('BULL !')}else sfx(150);
+ if(n>0){g.thr(s,n,m,G,rmap(g,G.rd));sfx(m==3?880:m==2?660:440);if(m==3)flash('TRIPLE '+n);else if(m==2&&n==25)flash('BULL !')}else{sfx(150);if(g.miss)g.miss(s,G)}
  ledHit(n,m);const t=G.st[G.cur];t.d++;G.tr.push({l:n==0?'Raté':n==25?(m==2?'BULL':'25'):(m==3?'T':m==2?'D':'S')+n,v:n*m});if(n==0){t.ms=(t.ms||0)+1;if(t.ms>=MTHR){t.ms=0;playMiss()}}else t.ms=0;if(n>0&&!G.endT){const v=n*m;t.p+=v;t.tp+=v;if(m==2)t.db++;if(m==3)t.tr++}if(G.endT){t.p-=t.tp;t.tp=0}
  G.d++;if(G.win<0&&(G.endT||G.d>=3)){if(BTNM)G.hold=1;else next()}draw()}
 function next(){const g=G.g;G.hold=0;{const t=G.st[G.cur];if(t.tp>t.b)t.b=t.tp;if(t.tp==180)t.n++;if(t.tp>=THR)playBig();G.last={n:G.ps[G.cur].n,tr:G.tr,tot:t.tp};G.tr=[];t.tp=0}G.S.forEach((s,i)=>{if(i==G.cur&&g.te)g.te(s,rmap(g,G.rd),G)});if(G.S[G.cur].w&&G.win<0)G.win=G.cur;
  G.d=0;G.cur++;if(G.cur>=G.ps.length){G.cur=0;G.rd++;if(G.R&&G.rd>G.R)finish()}{let z=0;while(G.S[G.cur].dead&&z++<G.ps.length){G.cur++;if(G.cur>=G.ps.length){G.cur=0;G.rd++}}}if(!G.over&&g.ts)g.ts(G.S[G.cur]);ledT();turnVid()}
 function finish(){G.over=1;let b=-1;G.S.forEach((s,i)=>{if(s.dead)return;if(b<0||(G.g.low?s.p<G.S[b].p:s.p>G.S[b].p))b=i});G.win=b<0?0:b}
-function und(){if(G&&G.h.length){const o=JSON.parse(G.h.pop());G.S=o.S;G.st=o.st;G.tr=o.tr;G.last=o.last;G.top=o.top;G.cur=o.cur;G.d=o.d;G.rd=o.rd;G.win=o.win;G.over=0;draw()}}
+function und(){if(G&&G.h.length){const o=JSON.parse(G.h.pop());G.S=o.S;G.st=o.st;G.tr=o.tr;G.last=o.last;G.top=o.top;G.tt=o.tt;G.cur=o.cur;G.d=o.d;G.rd=o.rd;G.win=o.win;G.over=0;draw()}}
 function flash(t){if(t=='BUST')ledBk([255,0,0]);if(t=='VICTOIRE')ledBk([0,255,0]);const p=$('pop');p.textContent=t;p.className='pop';void p.offsetWidth;p.className='pop s';clearTimeout(window._pt);window._pt=setTimeout(()=>{p.className='pop'},1000)}
 let mul=1;
 function draw(){const g=G.g,t=g.tgt?g.tgt(G.S[G.cur],rmap(g,G.rd)):'';
@@ -247,7 +277,7 @@ function draw(){const g=G.g,t=g.tgt?g.tgt(G.S[G.cur],rmap(g,G.rd)):'';
  $('app').innerHTML=h+'<div id="log"></div>';if(window.LOG)$('log').textContent=LOG.slice(-6).join('\n');
  if(G.win>=0){flash('VICTOIRE');save()}}
 function bigHelp(){const s=G.S[G.cur];const v=G.g.big?G.g.big(s):s.r!==undefined?s.r:s.p!==undefined?s.p:(s.k>22?'FIN':(s.k<20?s.k+1:'BULL'));let h=(who()?'<div style="text-align:center;font-size:16px;color:var(--m)">👤 '+who().n+' lance</div>':'')+'<div class="big">'+v+'</div>'+(s.r!==undefined?'<div style="text-align:center;font-size:12px;opacity:.7">Sortie '+(G.dout?'sur double':'libre')+'</div>':'');
- if(s.r!==undefined&&s.r<=(G.dout?170:180)&&s.r>(G.dout?1:0)&&G.win<0){const c=co(s.r,3-G.d,!G.dout);h+='<div class="help">'+(c?'🎯 Finish : '+c.join(' → '):'Pas de finish avec les fléchettes restantes')+'</div>'}return h+(G.hold?'<div class="help">✋ Retire tes fléchettes puis appuie sur le bouton de la cible</div>':'')+darts()}
+ if(s.r!==undefined&&s.r<=(G.dout?170:180)&&s.r>(G.dout?1:0)&&G.win<0){const c=co(s.r,3-G.d,!G.dout);h+='<div class="help">'+(c?'🎯 Finish : '+c.join(' → '):'Pas de finish avec les fléchettes restantes')+'</div>'}return h+(G.hold?'<div class="help">✋ Retire tes fléchettes puis appuie sur le bouton de la cible</div>':'')+(G.g.panel?G.g.panel():'')+darts()}
 const L=[];for(let n=20;n>=1;n--)L.push(['T'+n,3*n]);L.push(['S25',25]);for(let n=20;n>=1;n--)L.push(['S'+n,n]);for(let n=20;n>=1;n--)L.push(['D'+n,2*n]);
 const FD=[20,16,8,18,12,10,4,14,6,2,19,17,15,13,11,9,7,5,3,1].map(n=>['D'+n,2*n]);FD.push(['BULL',50]);
 function co(r,n,fr){const FA=fr?FD.concat(L):FD;const f=x=>FA.find(d=>d[1]==x);let a=f(r);if(a)return[a[0]];
@@ -295,7 +325,7 @@ kil:'Chaque joueur reçoit un numéro (visible sur sa carte). Touche ton numéro
 });
 RULES.bt='10 manches, 6 vies chacun, et une cible de départ de 30. À ton tour, tu dois faire plus de points que le joueur précédent (le premier doit dépasser 30). Sinon tu perds une vie, et sans vie tu es éliminé. Si tu réussis, tu gagnes 1 point par tranche de 10 points au-dessus du score précédent (précédent 40, toi 90 : 5 points). Le dernier en vie gagne ; sinon, après les manches, le plus de points gagne. De 2 à 8 joueurs.';
 Object.assign(RULES,{
-hcr:'Cricket dont les numéros à fermer sont cachés : 6 numéros tirés au hasard (de 1 à 20) plus le Bull. Un numéro est révélé dès qu’un joueur le touche, et cette touche compte comme une marque. Ensuite, les règles du Cricket standard s’appliquent (3 marques pour fermer, points sur les numéros fermés par toi et pas par les autres). Le premier qui a tout fermé avec au moins autant de points que les autres gagne. 2 joueurs ou plus.',
+hcr:'Cricket dont les numéros à fermer sont cachés : 6 numéros tirés au hasard (de 1 à 20). Un numéro est révélé dès qu’un joueur le touche, et cette touche compte comme une marque. Ensuite, les règles du Cricket standard s’appliquent (3 marques pour fermer, points sur les numéros fermés par toi et pas par les autres). Le premier qui a tout fermé avec au moins autant de points que les autres gagne. 2 joueurs ou plus.',
 hct:'Comme le Hidden Cricket (numéros cachés, révélés quand on les touche), mais en Cut Throat : les points vont aux adversaires qui n’ont pas fermé le numéro. Celui qui a tout fermé avec le moins de points gagne. 2 joueurs ou plus.',
 tmc:'Cricket en équipes (2 équipes, 4 joueurs conseillés) : chaque équipe partage ses marques et ses points, et les joueurs d’une équipe se relaient d’une manche à l’autre. Les règles du Cricket standard s’appliquent.',
 tch:'Entraînement : choisis le numéro à viser (1 à 20) et le nombre de tours. Chaque touche compte pour sa valeur de multiplicateur (simple 1, double 2, triple 3). Le plus de touches gagne.',
@@ -316,6 +346,26 @@ tre:'Treasure Hunt : trouve le trésor ! Un jeu de chance et d’adresse (1 à 4
 two:'Two Line : jeu de territoire façon bingo, à 2 joueurs : brouille la ligne de l’adversaire et marque la tienne.',
 hid:'Hide and Seek : des animaux sont cachés derrière les numéros ; touche les numéros pour les trouver (2 à 8 joueurs).',
 ttt:'Tic Tac Toe : un morpion sur la cible, pour 1 à 2 joueurs, qui demande de la tactique.'
+});
+Object.assign(RULES,{
+bo:'Tu pars de 27 points. Manches : D1 à D20 puis le double Bull. Chaque double touché ajoute 2 fois sa valeur ; sans double touché, tu perds 2 fois sa valeur. Si ton score tombe à 0 ou moins, tu es éliminé. Le dernier en jeu gagne, sinon le meilleur score final.',
+lbl:'Low Ball : l’inverse du Count-Up. Pendant le nombre de tours choisi, il faut faire le score le PLUS BAS possible. Chaque fléchette compte sa valeur, mais une fléchette ratée (hors cible) vaut 50 points de pénalité. Le plus petit total gagne.',
+c170:'Comme le 121 Checkout, mais tu pars de 170 (le plus gros finish en 3 fléchettes : T20, T20, Bull). Tu as 3 tours pour finir, avec un double. Chaque réussite compte 1 point et le compteur repart de 170. Le plus de réussites gagne.',
+nlv:'9 Lives : tous les joueurs visent les numéros dans l’ordre (1, 2, 3… 20). Si tu rates le numéro du tour avec tes 3 fléchettes, tu perds une vie (9 au départ). Le dernier en vie gagne ; sinon, après les tours, celui qui a le plus de vies.',
+pri:'Prison : variante du Tour de l’horloge (1 à 20, puis Bull). Si tu rates la cible ou touches un mauvais numéro, tu vas en prison à la fin de ce tour : au tour suivant, seul un Bull te libère, et le reste ne compte pas. Le premier qui finit gagne.',
+wcr:'Wild Card Cricket : comme le Cricket standard, mais au lieu de 15 à 20, la cible tire au hasard 6 numéros (visibles) au début de la partie, plus le Bull. Les règles de fermeture et de points sont celles du Cricket standard.',
+pic:'Pick-It Cricket : avant la partie, chaque joueur choisit un numéro qui est ajouté à la grille. Les places libres sont complétées par 20, 19, 18… (6 numéros au total) et le Bull est toujours là. Ensuite, règles du Cricket standard.',
+lbc:'Low Ball Cricket : comme le Cricket standard, mais les numéros à fermer sont les chiffres bas : 1 à 6, plus le Bull.',
+stb:'Shoot the Bull : pendant 10 tours (réglable), seul le centre rapporte des points : Bull simple 25, double Bull 50. Tout le reste vaut 0. Le plus de points gagne.',
+n100:'9-Dart Century : tu as 9 fléchettes (3 tours) pour t’approcher le plus possible de 100 points sans jamais dépasser 100, sinon tu es éliminé tout de suite. Le plus proche de 100 gagne.',
+cu8:'Count-Up réservé au Cricket : 8 tours (réglable), mais seuls les segments 15 à 20 et le Bull rapportent des points. Le plus haut total gagne.',
+bmt:'Bermuda Triangle : 12 manches dans cet ordre : 12, 13, 14, un Double, 15, 16, 17, un Triple, 18, 19, 20, Bull. Si aucune fléchette ne touche la cible de la manche, ton score est divisé par 2. Le plus haut score gagne.',
+dbo:'Double Only : seuls les doubles comptent (8 tours, réglable). Tout le reste vaut 0. Le plus haut total gagne.',
+tro:'Triple Only : seuls les triples comptent (8 tours, réglable). Tout le reste vaut 0. Le plus haut total gagne.',
+scr:'Scrambler : tous les numéros de 1 à 20 sont actifs. Chaque joueur doit toucher chaque numéro une fois pour le verrouiller. Le premier qui a verrouillé les 20 gagne ; sinon, après les tours, celui qui en a verrouillé le plus.',
+eli:'Elimination (301) : tout le monde part de 0 et monte vers 301 en additionnant ses tours. Si tu tombes sur le score d’un adversaire, il est éliminé (il retombe à 0). Si tu dépasses 301, tu redescends de l’excédent. Il faut atteindre exactement 301.',
+mns:'Démineur : 5 numéros cachés sont des mines (tirés au hasard). Sur les autres numéros, tu marques ta valeur normale ; si tu touches une mine, elle est révélée et tu perds 20 points. Le plus de points après les tours gagne. (Pénalité de 20 points choisie pour cette version.)',
+ttt:'Tic Tac Toe : une grille de 9 cases avec un numéro chacune. Pour prendre une case, il faut la toucher 3 fois en marques (simple 1, double 2, triple 3, par exemple un double plus un simple). Le premier qui aligne 3 cases (ligne, colonne ou diagonale) gagne. À jouer à 2 joueurs ou plus.'
 });
 function rl(id){const g=GM[id];$('mr').querySelector('.box').innerHTML='<h3>'+g.i+' '+g.n+'</h3><p>'+RULES[id]+'</p>'+(g.soon?'<p><i>🔒 Bientôt jouable : cette règle n’est pas encore programmée.</i></p>':'')+(g.R?'<p><i>Nombre de tours réglable au lancement (par défaut '+g.R+').</i></p>':'')+'<button onclick="cl()">Fermer</button>';op('mr')}
 function darts(){let h='<div class="row" style="justify-content:center;gap:6px">';for(let i=0;i<3;i++){const d=G.tr[i];h+='<div class="pc" style="min-width:70px;padding:6px'+(d?';border-color:var(--c)':'')+'">'+(d?'<b>'+d.l+'</b><div>'+d.v+'</div>':'–')+'</div>'}
@@ -357,8 +407,10 @@ function onNote(e){const v=e.target.value,b=new Uint8Array(v.buffer,v.byteOffset
  lg('RX '+[...b].join('-')+' | '+String.fromCharCode(...b).replace(/[^\x20-\x7e]/g,'.')+(r?(r.btn?' → BOUTON':' → '+(r.n==0?'raté':(r.m==3?'T':r.m==2?'D':'S')+r.n)):' → inconnu'));
  if(r){if(r.btn){if(G&&G.d>0&&!G.over&&G.win<0){next();draw()}}else hit(r.n,r.m)}}
 let RN=(()=>{try{return JSON.parse(localStorage.rn||'{}')}catch(e){return{}}})();
-function rmap(g,r){return g.id=='sh'||g.id=='bb'?((r-1)%20)+1:g.id=='hi'?((r-1)%9)+1:g.id=='gf'?((r-1)%18)+1:r}
-function pre(id){const g=GM[id];if(g.soon){rl(id);return}if(!g.R){start(id);return}const mx=id=='bo'?21:id=='gf'?18:50;
+function rmap(g,r){return g.id=='sh'||g.id=='bb'||g.id=='nlv'?((r-1)%20)+1:g.id=='hi'?((r-1)%9)+1:g.id=='gf'?((r-1)%18)+1:g.id=='bmt'?((r-1)%12)+1:r}
+function prePick(id){const g=GM[id];const ps=sel.length?sel.map(i=>P[i].n):['Joueur 1'];$('mn').querySelector('.box').innerHTML='<h3>'+g.i+' '+g.n+'</h3><p style="font-size:13px">Chaque joueur choisit un numéro (1 à 20) ajouté à la grille. Les places libres sont complétées par 20, 19, 18… et le Bull est toujours là.</p>'+ps.map((n,k)=>'<div class="row"><label>'+String(n).replace(/</g,'&lt;')+'</label><input type="number" id="pk'+k+'" min="1" max="20" value="'+(20-k)+'" style="width:90px"></div>').join('')+'<div class="row"><button onclick="goP(\''+id+'\')">▶ Lancer</button><button onclick="cl()">Annuler</button></div>';op('mn')}
+function goP(id){PK=[];for(let k=0;k<8;k++){const e=$('pk'+k);if(!e)break;PK.push(Math.round(+e.value)||0)}cl();start(id)}
+function pre(id){const g=GM[id];if(g.soon){rl(id);return}if(g.pickn){prePick(id);return}if(!g.R){start(id);return}const mx=id=='bo'?21:id=='gf'?18:50;
  $('mn').querySelector('.box').innerHTML='<h3>'+g.i+' '+g.n+'</h3><div class="row"><label>Nombre de tours</label><input type="number" id="nr" min="1" max="'+mx+'" value="'+(RN[id]||g.R)+'" style="width:90px"><small>(défaut '+g.R+', max '+mx+')</small></div>'+(g.pick?'<div class="row"><label>Numéro visé</label><input type="number" id="tn" min="1" max="20" value="'+TCH+'" style="width:90px"></div>':'')+'<div class="row"><button onclick="goN(\''+id+'\','+mx+')">▶ Lancer</button><button onclick="cl()">Annuler</button></div>';op('mn')}
 function goN(id,mx){let v=Math.round(+$('nr').value)||GM[id].R;v=Math.max(1,Math.min(mx,v));RN[id]=v;try{localStorage.rn=JSON.stringify(RN)}catch(e){}if(GM[id].pick){TCH=Math.max(1,Math.min(20,Math.round(+$('tn').value)||20));try{localStorage.tch=TCH}catch(e){}}cl();start(id)}
 let TEAMS=+(()=>{try{return localStorage.teams}catch(e){return 0}})()||0;
