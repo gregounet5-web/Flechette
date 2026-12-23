@@ -83,7 +83,7 @@ button{cursor:pointer}button:active{background:var(--c);color:#000}
 </style></head><body>
 <video id="bgv" muted loop playsinline autoplay style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;display:none;filter:brightness(.65)"></video>
 <div id="hd"><div></div><h1 id="ttl"></h1><div class="cn"><span id="bi" class="bi" onclick="ble()" title="Cible : rouge = non connectée, verte = connectée"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="47" fill="#000" fill-opacity=".55" stroke="currentColor" stroke-width="5"/><g stroke="currentColor" stroke-width="1.6" opacity=".55"><line x1="50" y1="3" x2="50" y2="97" transform="rotate(9 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(27 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(45 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(63 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(81 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(99 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(117 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(135 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(153 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(171 50 50)"/></g><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="24" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="12" fill="currentColor" fill-opacity=".35"/><circle cx="50" cy="50" r="5" fill="currentColor"/></svg></span><button onclick="ble()" id="bb" class="sm">◉ Connecter la cible</button></div></div>
-<div id="ver" style="text-align:center;font-size:11px;opacity:.6">version 33</div>
+<div id="ver" style="text-align:center;font-size:11px;opacity:.6">version 34</div>
 
 <div class="bar" id="tb" style="display:none">
 <button onclick="home()">⌂ Menu</button><button onclick="games()">🎮 Jeux</button>
@@ -410,11 +410,15 @@ let wch=null,lq=Promise.resolve(),LON=(()=>{try{return localStorage.lon!=='0'}ca
 const LP={0:0,1:28,2:49,3:55,4:34,5:22,6:40,7:1,8:7,9:16,10:43,11:10,12:19,13:37,14:13,15:46,16:4,17:52,18:31,19:58,20:25};
 function led(b){if(!wch)return;lq=lq.then(async()=>{try{const u=new Uint8Array(b);if(wch.properties.writeWithoutResponse&&wch.writeValueWithoutResponse)await wch.writeValueWithoutResponse(u);else await wch.writeValue(u)}catch(e){LOG.push('LED erreur : '+e.message)}await new Promise(r=>setTimeout(r,60))})}
 function c16(c,a,b,p,d,f){return[c,...a,...(b||[0,0,0]),0,0,0,p,0,d,0,0,f]}
-function ledHit(n,m){if(!LON||!wch||n==0)return;if(n==25)led(c16(0x17,[0,200,255],0,0,0x14,1));else led(c16(m,m==1?[255,0,0]:m==2?[0,255,0]:[255,200,0],0,LP[n],0x14,0))}
+function ledHit(n,m){if(!LON||!wch||n==0)return;window._lhit=Date.now();if(n==25)led(c16(0x17,[0,200,255],0,0,0x14,1));else led(c16(m,m==1?[255,0,0]:m==2?[0,255,0]:[255,200,0],0,LP[n],0x14,0))}
 function ledBk(c){if(LON&&wch)led(c16(0x17,c,0,0,0x14,1))}
 function ledWave(){if(LON&&wch)led(c16(0x11,[255,0,0],[0,0,255],0x10,5,0))}
-function ledT(){if(!LON||!wch||!G)return;const a=Array(20).fill(0),g=G.g;if(g.id[0]=='x'){if(G.win>=0||G.over)return;const st=G.S[G.cur],lo=G.dout?1:0,hi=G.dout?170:180;if(!G.hold&&G.d<3&&st.r!==undefined&&st.r>lo&&st.r<=hi){const c=co(st.r,3-G.d,!G.dout);if(c&&c.length){ledAim(c[0]);return}}led(a);return}if(['cri','cut','nsc','tcr','tmc'].includes(g.id)){for(let n=15;n<=20;n++)a[n-1]=5}else if(g.tgt){const t=g.tgt(G.S[G.cur],rmap(g,G.rd));if(t>=1&&t<=20)a[t-1]=5}led(a)}
-function ledAim(t){led(Array(20).fill(0));const col=[255,0,200];if(t=='BULL'||t=='S25'){led(c16(0x17,col,0,0,0xFF,1));return}const m=t[0]=='T'?3:t[0]=='D'?2:1,n=+t.slice(1);if(LP[n]!==undefined)led(c16(m,col,0,LP[n],0xFF,0))}
+function ledT(){if(!LON||!wch||!G)return;const a=Array(20).fill(0),g=G.g;if(g.id[0]=='x'){if(G.win>=0||G.over){ledAimStop();return}const st=G.S[G.cur],lo=G.dout?1:0,hi=G.dout?170:180;if(!G.hold&&G.d<3&&st.r!==undefined&&st.r>lo&&st.r<=hi){const c=co(st.r,3-G.d,!G.dout);if(c&&c.length){ledAim(c[0]);return}}ledAimStop();led(a);return}if(['cri','cut','nsc','tcr','tmc'].includes(g.id)){for(let n=15;n<=20;n++)a[n-1]=5}else if(g.tgt){const t=g.tgt(G.S[G.cur],rmap(g,G.rd));if(t>=1&&t<=20)a[t-1]=5}led(a)}
+let AIMT='',AIMI=null;
+function ledAimCmd(t){const col=[255,0,200];if(t=='BULL'||t=='S25')return c16(0x17,col,0,0,0xFF,1);const m=t[0]=='T'?3:t[0]=='D'?2:1,n=+t.slice(1);return LP[n]!==undefined?c16(m,col,0,LP[n],0xFF,0):null}
+function ledAimStop(){clearInterval(AIMI);AIMI=null;AIMT=''}
+function ledAim(t){ledAimStop();led(Array(20).fill(0));const c=ledAimCmd(t);if(!c)return;led(c);AIMT=t;
+ AIMI=setInterval(()=>{if(!G||!wch||!LON||G.win>=0){ledAimStop();return}if(G.hold||Date.now()-(window._lhit||0)<2300)return;const c2=ledAimCmd(AIMT);if(c2)led(c2)},1600)}
 function ledTest(){if(!wch){alert('Connecte d’abord la cible.');return}led(c16(0x14,[0,255,0],0,0,0x14,1));setTimeout(()=>led(Array(20).fill(0)),1500)}
 function lg(m){LOG.push(m);const l=$('log');if(l)l.textContent=LOG.slice(-6).join('\n');const t=$('lt');if(t&&$('ml').classList.contains('o'))t.value=LOG.join('\n')}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
