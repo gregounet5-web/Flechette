@@ -37,7 +37,7 @@ button{cursor:pointer}button:active{background:var(--c);color:#000}
 .tile small{display:block;opacity:.75;margin-top:3px;font-size:11px}
 .hub{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:start;margin-top:8px}
 .panels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-.pn{position:relative;min-height:clamp(190px,40vh,300px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(160deg,rgba(255,255,255,.12),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);border-radius:6px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:10px 4px}
+.pn{position:relative;min-height:clamp(190px,40vh,300px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:linear-gradient(160deg,rgba(255,255,255,var(--pn1,.12)),rgba(255,255,255,var(--pn2,.03)));border:1px solid rgba(255,255,255,.14);border-radius:6px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:10px 4px}
 .pn:active{background:rgba(255,255,255,.2)}
 .pn .pi{width:92px;height:92px;display:flex;align-items:center;justify-content:center;font-size:70px;line-height:1;filter:drop-shadow(0 0 10px rgba(255,255,255,.35))}
 .pn .pi img{width:100%;height:100%;object-fit:contain}
@@ -59,8 +59,10 @@ button{cursor:pointer}button:active{background:var(--c);color:#000}
 #hd .cn{display:flex;align-items:center;gap:8px;justify-content:flex-end}
 @media(max-width:640px){#hd{grid-template-columns:1fr}#hd>div:first-child{display:none}#hd .cn{order:-1}}
 .vl{font-size:13px;padding:6px 9px;border:1px solid var(--c);border-radius:10px;cursor:pointer;background:var(--p)}
+.tcol .pn b{color:var(--t)!important}
 .ed{z-index:3}
-.card{position:relative}.ed{position:absolute;top:6px;right:6px;cursor:pointer;font-size:15px;padding:1px 6px;border:1px solid var(--m);border-radius:8px;background:#000a}.vid{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:8}.vid.o{display:grid}.vid video{max-width:92vw;max-height:80vh;border:2px solid var(--m);border-radius:14px;box-shadow:0 0 40px var(--m)}
+.card{position:relative}.ed{position:absolute;top:6px;right:6px;cursor:pointer;font-size:15px;padding:1px 6px;border:1px solid var(--m);border-radius:8px;background:#000a}.vid{position:fixed;inset:0;background:#000d;display:none;place-items:center;z-index:8}.vid.o{display:grid}.vid img{max-width:92vw;max-height:80vh;border:2px solid var(--m);border-radius:14px;box-shadow:0 0 40px var(--m);object-fit:contain}
+.vid video{max-width:92vw;max-height:80vh;border:2px solid var(--m);border-radius:14px;box-shadow:0 0 40px var(--m)}
 .big{font-size:min(26vw,150px);line-height:1;text-align:center;color:var(--c);text-shadow:0 0 25px var(--c);margin:4px 0}.help{text-align:center;background:linear-gradient(90deg,#ff2bd666,#00f0ff66);border:1px solid var(--m);border-radius:12px;padding:8px;margin:6px 0;font-size:18px}.tb{width:100%;border-collapse:collapse;font-size:13px;margin:6px 0}.tb td,.tb th{border-bottom:1px solid #345;padding:4px;text-align:center}.led{height:6px;border-radius:3px;margin:6px 0;background:linear-gradient(90deg,var(--c),var(--m),var(--c));background-size:200%;animation:l 2s linear infinite;display:none}
 .led.on{display:block}@keyframes l{to{background-position:200%}}
 .pop{position:fixed;inset:0;display:none;place-items:center;font-size:12vw;text-shadow:0 0 30px var(--m);pointer-events:none;z-index:9}
@@ -83,7 +85,7 @@ button{cursor:pointer}button:active{background:var(--c);color:#000}
 </style></head><body>
 <video id="bgv" muted loop playsinline autoplay style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;display:none;filter:brightness(.65)"></video>
 <div id="hd"><div></div><h1 id="ttl"></h1><div class="cn"><span id="bi" class="bi" onclick="ble()" title="Cible : rouge = non connectée, verte = connectée"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="47" fill="#000" fill-opacity=".55" stroke="currentColor" stroke-width="5"/><g stroke="currentColor" stroke-width="1.6" opacity=".55"><line x1="50" y1="3" x2="50" y2="97" transform="rotate(9 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(27 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(45 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(63 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(81 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(99 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(117 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(135 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(153 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(171 50 50)"/></g><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="24" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="12" fill="currentColor" fill-opacity=".35"/><circle cx="50" cy="50" r="5" fill="currentColor"/></svg></span><button onclick="ble()" id="bb" class="sm">◉ Connecter la cible</button></div></div>
-<div id="ver" style="text-align:center;font-size:11px;opacity:.6">version 35</div>
+<div id="ver" style="text-align:center;font-size:11px;opacity:.6">version 37</div>
 
 <div class="bar" id="tb" style="display:none">
 <button onclick="home()">⌂ Menu</button><button onclick="games()">🎮 Jeux</button>
@@ -96,11 +98,11 @@ button{cursor:pointer}button:active{background:var(--c);color:#000}
 <div class="modal" id="mo"><div class="box"></div></div>
 <div class="modal" id="mn"><div class="box"></div></div>
 <div class="modal" id="mr"><div class="box"></div></div>
-<div class="vid" id="vid" onclick="hv()"><video id="vv" playsinline></video></div>
+<div class="vid" id="vid" onclick="hv()"><video id="vv" playsinline></video><img id="vim" alt="" style="display:none"></div>
 <div class="modal" id="mst"><div class="box"></div></div>
 <div class="modal" id="mp"><div class="box"><h3>Joueurs</h3>
 <div class="row"><input id="pn" placeholder="Nom"></div>
-<div class="row"><label class="vl">🖼️ Photo<input type="file" id="pf" accept="image/*" hidden onchange="nst()"></label><label class="vl">📷 Selfie<input type="file" id="pfc" accept="image/*" capture="user" hidden onchange="nst()"></label><label class="vl">🎥 Filmer<input type="file" id="pvc" accept="video/*" capture="user" hidden onchange="nst()"></label><label class="vl">🎬 Vidéo<input type="file" id="pvf" accept="video/*" hidden onchange="nst()"></label></div>
+<div class="row"><label class="vl">🖼️ Photo<input type="file" id="pf" accept="image/*" hidden onchange="nst()"></label><label class="vl">📷 Selfie<input type="file" id="pfc" accept="image/*" capture="user" hidden onchange="nst()"></label><label class="vl">🎥 Filmer<input type="file" id="pvc" accept="video/*" capture="user" hidden onchange="nst()"></label><label class="vl">🎬 Vidéo<input type="file" id="pvf" accept="video/*" hidden onchange="nst()"></label><label class="vl" title="Affichée 5 s au début du tour si pas de vidéo">🏞️ Photo de tour<input type="file" id="ptf" accept="image/*" hidden onchange="nst()"></label></div>
 <div class="row"><span id="nsl" style="font-size:12px;opacity:.85"></span><button onclick="addP2()">Ajouter</button></div>
 <div id="plist"></div><button onclick="cl()">Fermer</button></div></div>
 
@@ -111,6 +113,12 @@ button{cursor:pointer}button:active{background:var(--c);color:#000}
 <div class="row"><label>Lumières cible</label><input type="checkbox" id="lon" onchange="LON=this.checked;try{localStorage.lon=LON?1:0}catch(e){}"><button onclick="ledTest()">💡 Test</button></div>
 <div class="row"><label>Écran</label><select id="sc" onchange="rs()"></select></div>
 <div class="row"><label>Fond (image ou vidéo)</label><input type="file" accept="image/*,video/*" onchange="sv('bg',this)"><button onclick="dl('bg')">✕</button></div>
+<div class="row"><label>Fond : ajustement</label><select id="bgm" onchange="bgAdj()"><option value="cover">Remplir</option><option value="contain">Contenir</option><option value="fill">Étirer</option><option value="zoom">Zoom</option></select></div>
+<div class="row"><label>Zoom</label><input type="range" id="bgz" min="100" max="300" value="100" oninput="bgAdj()"></div>
+<div class="row"><label>Position ↔</label><input type="range" id="bgx" min="0" max="100" value="50" oninput="bgAdj()"><label style="min-width:40px">↕</label><input type="range" id="bgy" min="0" max="100" value="50" oninput="bgAdj()"></div>
+<div class="row"><label>Couleur du texte</label><input type="color" id="tcol" oninput="thm()"><label style="min-width:50px">Néon</label><input type="color" id="ncol" oninput="thm()"><button onclick="thr0()">↺</button></div>
+<div class="row"><label>Transparence cadres</label><input type="range" id="tra" min="0" max="100" value="0" oninput="thm()"></div>
+<div class="row"><label>Icônes</label><input type="checkbox" id="trn" onchange="TRN=this.checked;try{localStorage.trn=TRN?1:0}catch(e){}"><small>fond uni supprimé à l’import</small></div>
 <div class="row"><label>Musique</label><input type="file" accept="audio/*" onchange="sv('mu',this)"><button onclick="dl('mu')">✕</button></div>
 <div class="row"><label>Son simple</label><input type="file" accept="audio/*" onchange="sv('fx1',this)"><button onclick="dl('fx1')">✕</button></div>
 <div class="row"><label>Son double</label><input type="file" accept="audio/*" onchange="sv('fx2',this)"><button onclick="dl('fx2')">✕</button></div>
@@ -133,7 +141,7 @@ const SEG=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 let db;const q=(m,f)=>new Promise(r=>{try{const t=db.transaction('a',m).objectStore('a'),x=f(t);x.onsuccess=()=>r(x.result);x.onerror=()=>r()}catch(e){r()}});
 const dbReady=new Promise(r=>{try{const o=indexedDB.open('nexus',1);o.onupgradeneeded=()=>o.result.createObjectStore('a');o.onsuccess=()=>{db=o.result;r()};o.onerror=()=>r()}catch(e){r()}});
 const get=k=>MEM[k]?Promise.resolve(MEM[k]):(db?q('readonly',s=>s.get(k)):Promise.resolve());
-async function sv(k,inp){const f=inp.files[0];if(!f)return;MEM[$('sc').value+':'+k]=f;await q('readwrite',s=>s.put(f,$('sc').value+':'+k));apply(cur)}
+async function sv(k,inp){let f=inp.files[0];if(!f)return;if(k=='ic'&&TRN)f=await tpng(f);MEM[$('sc').value+':'+k]=f;await q('readwrite',s=>s.put(f,$('sc').value+':'+k));apply(cur)}
 async function dl(k){delete MEM[$('sc').value+':'+k];await q('readwrite',s=>s.delete($('sc').value+':'+k));apply(cur)}
 let P=[];try{P=JSON.parse(localStorage.pl||'[]')}catch(e){}
 const nid=()=>'p'+Math.random().toString(36).slice(2,9);P.forEach(p=>{if(!p.id)p.id=nid()});
@@ -152,7 +160,7 @@ async function asset(s,k){return (await get(s+':'+k))||(s!=='menu'?await get('me
 async function apply(s){cur=s;const b=await asset(s,'bg');
  const bs=document.body.style,bv=$('bgv'),isV=!!(b&&b.type&&b.type.startsWith('video'));
  if(b&&!isV){bs.backgroundImage='url("'+URL.createObjectURL(b)+'")';bs.backgroundSize='cover';bs.backgroundPosition='center';bs.backgroundAttachment='fixed'}else{bs.backgroundImage=bs.backgroundSize=bs.backgroundPosition=bs.backgroundAttachment=''}
- if(isV){const k=b.name+b.size+b.lastModified;if(bv.dataset.k!==k){bv.dataset.k=k;bv.src=URL.createObjectURL(b)}bv.style.display='block';bv.muted=true;bv.play().catch(()=>{})}else{bv.pause();bv.removeAttribute('src');delete bv.dataset.k;bv.style.display='none'}
+ if(isV){const k=b.name+b.size+b.lastModified;if(bv.dataset.k!==k){bv.dataset.k=k;bv.src=URL.createObjectURL(b)}bv.style.display='block';bv.muted=true;bv.play().catch(()=>{})}else{bv.pause();bv.removeAttribute('src');delete bv.dataset.k;bv.style.display='none'}fitBg();
  const m=await asset(s,'mu');if(m){const u=URL.createObjectURL(m);if(A.dataset.u!==u){A.src=u;A.dataset.u=u}A.play().catch(()=>{})}else{A.pause();A.removeAttribute('src');A.dataset.u=''}
  FX={};for(const k of ['g',0,1,2,3]){const x=await asset(s,k=='g'?'fx':'fx'+k);if(x)FX[k]=URL.createObjectURL(x)}
  if(s==='menu')ren()}
@@ -295,15 +303,15 @@ function stats(){let h='<h3>📊 Statistiques</h3>';
  h+='<p><b>Cumul</b></p><table class="tb"><tr><th></th><th>Parties</th><th>Vict.</th><th>Moy/3</th><th>Record</th><th>180</th></tr>'+P.map(p=>{const l=p.life||{g:0,w:0,d:0,p:0};return '<tr><td>'+p.n+'</td><td>'+l.g+'</td><td>'+l.w+'</td><td>'+(l.d?(l.p/l.d*3).toFixed(1):'-')+'</td><td>'+(l.b||0)+'</td><td>'+(l.n||0)+'</td></tr>'}).join('')+'</table><button onclick="cl()">Fermer</button>';
  $('mst').querySelector('.box').innerHTML=h;op('mst')}
 function rdp(f,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),s=Math.min(i.width,i.height);x.drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,128,128);cb(c.toDataURL('image/jpeg',.8))};i.onerror=()=>cb(r.result);i.src=r.result};r.onerror=()=>cb('');r.readAsDataURL(f)}
-function nst(){const ph=$('pfc').files[0]||$('pf').files[0],vd=$('pvc').files[0]||$('pvf').files[0];$('nsl').textContent=(ph?'✔ photo ':'')+(vd?'✔ vidéo':'')}
-function addP2(){const n=$('pn').value.trim();if(!n)return;const f=$('pfc').files[0]||$('pf').files[0],vf=$('pvc').files[0]||$('pvf').files[0];
+function nst(){const ph=$('pfc').files[0]||$('pf').files[0],vd=$('pvc').files[0]||$('pvf').files[0],pt=$('ptf').files[0];$('nsl').textContent=(ph?'✔ photo ':'')+(vd?'✔ vidéo ':'')+(pt?'✔ photo de tour':'')}
+function addP2(){const n=$('pn').value.trim();if(!n)return;const f=$('pfc').files[0]||$('pf').files[0],vf=$('pvc').files[0]||$('pvf').files[0],tf=$('ptf').files[0];
  const push=ph=>{const np={id:nid(),n,ph:ph||'',life:{g:0,w:0,d:0,p:0}};P.push(np);saveP();
-  if(vf){const k='pv_'+np.id+':vd';MEM[k]=vf;q('readwrite',s=>s.put(vf,k))}
-  $('pn').value='';['pf','pfc','pvc','pvf'].forEach(x=>$(x).value='');$('nsl').textContent='';rp();if($('selp'))pl()};
+  if(vf){const k='pv_'+np.id+':vd';MEM[k]=vf;q('readwrite',s=>s.put(vf,k))}if(tf){const k='pv_'+np.id+':ph';MEM[k]=tf;q('readwrite',s=>s.put(tf,k))}
+  $('pn').value='';['pf','pfc','pvc','pvf','ptf'].forEach(x=>$(x).value='');$('nsl').textContent='';rp();if($('selp'))pl()};
  f?rdp(f,push):push('')}
 let THR=+(()=>{try{return localStorage.thr}catch(e){}})()||100;
 let MTHR=+(()=>{try{return localStorage.mth}catch(e){}})()||3;
-async function seti(id,inp){const f=inp.files[0];if(!f)return;MEM[id+':ic']=f;await q('readwrite',s=>s.put(f,id+':ic'));ren()}
+async function seti(id,inp){let f=inp.files[0];if(!f)return;if(TRN)f=await tpng(f);MEM[id+':ic']=f;await q('readwrite',s=>s.put(f,id+':ic'));ren()}
 async function rsi(id){delete MEM[id+':ic'];await q('readwrite',s=>s.delete(id+':ic'));ren()}
 async function playBig(){ledWave();const b=await asset(G.id,'vd');if(b)showVid(b)}
 async function tv(k){const b=await asset($('sc').value,k||'vd');if(b)showVid(b)}
@@ -313,12 +321,14 @@ async function tw(){if(!await playSnd($('sc').value,'wn'))vjingle()}
 async function victory(){if(!G)return;const id=G.id;if(!await playSnd(id,'wn'))vjingle();const b=await asset(id,'wv');if(b)showVid(b)}
 async function playMiss(){const b=await asset(G.id,'vm');if(b)showVid(b)}
 let VQ=[];
-function pvs(){P.forEach(async(p,i)=>{if(!p.id)return;const b=await get('pv_'+p.id+':vd');const e=$('pvs'+i);if(b&&e)e.innerHTML=' <b title="Vidéo définie">🎬✔</b><button onclick="dpv('+i+')">✕</button>'})}
+function pvs(){P.forEach(async(p,i)=>{if(!p.id)return;const v=await get('pv_'+p.id+':vd'),f=await get('pv_'+p.id+':ph');const e=$('pvs'+i),e2=$('pps'+i);if(v&&e)e.innerHTML=' <b title="Vidéo définie">🎬✔</b><button onclick="dpv('+i+')">✕</button>';if(f&&e2)e2.innerHTML=' <b title="Photo de tour définie">🏞️✔</b><button onclick="dpt('+i+')">✕</button>'})}
+async function spt(i,inp){const f=inp.files[0];if(!f)return;const p=P[i];if(!p.id){p.id=nid();saveP()}const k='pv_'+p.id+':ph';MEM[k]=f;await q('readwrite',s=>s.put(f,k));rp();showVid(f)}
+async function dpt(i){const k='pv_'+P[i].id+':ph';delete MEM[k];await q('readwrite',s=>s.delete(k));rp()}
 async function spv(i,inp){const f=inp.files[0];if(!f)return;const p=P[i];if(!p.id){p.id=nid();saveP()}const k='pv_'+p.id+':vd';MEM[k]=f;await q('readwrite',s=>s.put(f,k));rp();showVid(f)}
 async function dpv(i){const p=P[i];const k='pv_'+p.id+':vd';delete MEM[k];await q('readwrite',s=>s.delete(k));rp()}
-async function turnVid(){if(!G||G.win>=0||G.over)return;const st=G.S[G.cur];if(G.g.id[0]=='x'&&st.r!==undefined&&st.r<180)return;const p=who()||G.ps[G.cur];if(!p||!p.id)return;const b=await get('pv_'+p.id+':vd');if(b&&G&&G.win<0)showVid(b)}
-function showVid(b){if($('vid').classList.contains('o')){VQ.push(b);return}const v=$('vv');v.src=URL.createObjectURL(b);v.onended=hv;$('vid').classList.add('o');v.muted=false;setTimeout(()=>{const snd=v.mozHasAudio||v.webkitAudioDecodedByteCount>0||(v.audioTracks&&v.audioTracks.length>0);if(!snd||!$('vid').classList.contains('o'))return;if(VMODE=='mute')A.muted=true;else if(VMODE=='duck'){A._v=A.volume;A.volume=Math.max(.05,A.volume*.25)}},500);v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}
-function hv(){const v=$('vv');v.pause();$('vid').classList.remove('o');A.muted=false;if(A._v!=null){A.volume=A._v;A._v=null}if(VQ.length)showVid(VQ.shift())}
+async function turnVid(){if(!G||G.win>=0||G.over)return;const st=G.S[G.cur];if(G.g.id[0]=='x'&&st.r!==undefined&&st.r<180)return;const p=who()||G.ps[G.cur];if(!p||!p.id)return;const b=(await get('pv_'+p.id+':vd'))||(await get('pv_'+p.id+':ph'));if(b&&G&&G.win<0)showVid(b)}
+function showVid(b){if($('vid').classList.contains('o')){VQ.push(b);return}if(b.type&&b.type.startsWith('image')){$('vv').style.display='none';$('vim').style.display='block';$('vim').src=URL.createObjectURL(b);$('vid').classList.add('o');clearTimeout(window._it);window._it=setTimeout(hv,5000);return}$('vim').style.display='none';$('vv').style.display='block';const v=$('vv');v.src=URL.createObjectURL(b);v.onended=hv;$('vid').classList.add('o');v.muted=false;setTimeout(()=>{const snd=v.mozHasAudio||v.webkitAudioDecodedByteCount>0||(v.audioTracks&&v.audioTracks.length>0);if(!snd||!$('vid').classList.contains('o'))return;if(VMODE=='mute')A.muted=true;else if(VMODE=='duck'){A._v=A.volume;A.volume=Math.max(.05,A.volume*.25)}},500);v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}
+function hv(){clearTimeout(window._it);const v=$('vv');v.pause();$('vid').classList.remove('o');A.muted=false;if(A._v!=null){A.volume=A._v;A._v=null}if(VQ.length)showVid(VQ.shift())}
 const RULES={x301:'Pars du score affiché et descends exactement à 0. Par défaut tu dois finir sur un double (ou le Bull) ; le bouton « Sortie » du menu permet de choisir la sortie libre. Si tu dépasses, tombes à 1 ou finis sans double, c’est BUST : le tour est annulé.',cri:'Ferme les numéros 15 à 20 et le Bull en les touchant 3 fois (simple = 1, double = 2, triple = 3). Une fois un numéro fermé, tu marques ses points tant qu’un adversaire ne l’a pas fermé. Gagne : tout fermé avec au moins autant de points que les autres.',cut:'Comme le Cricket, mais les points vont aux adversaires qui n’ont pas fermé le numéro. Gagne : tout fermé avec le moins de points.',rc:'Touche dans l’ordre 1, 2, 3… jusqu’à 20, puis le Bull. Le premier qui termine gagne.',cu:'8 manches. Tu additionnes tous tes points. Le plus haut total gagne.',sh:'7 manches. La cible est le numéro de la manche (1 à 7), seuls ces numéros comptent (×1, ×2, ×3). Simple + double + triple de la cible dans le même tour = Shanghai : victoire immédiate.',bb:'9 manches. La cible est le numéro de la manche. Simple = 1 point, double = 2, triple = 3. Le plus de points gagne.',hi:'9 manches avec les cibles 15, 16, 17, 18, 19, 20, Double, Triple, Bull. Si aucune fléchette ne touche la cible, ton score est divisé par 2. Le plus haut score gagne.',bo:'Tu pars de 27 points. Manches : D1 à D20 puis Bull. Chaque double touché ajoute 2 × sa valeur ; sans double touché, tu perds 2 × sa valeur. Le meilleur score final gagne.'};['x501','x701','x901','x1001','x1101','x1501'].forEach(k=>RULES[k]=RULES.x301);
 Object.assign(RULES,{
 rc:'Touche dans l’ordre 1, 2, 3… jusqu’à 20, puis 3 fois le Bull. Le premier qui termine gagne.',
@@ -389,11 +399,35 @@ function cp(i,inp){const f=inp.files[0];if(f)rdp(f,ph=>{P[i].ph=ph;saveP();rp();
 /* ---------- joueurs ---------- */
 function addP(){const n=$('pn').value.trim();if(!n)return;const f=$('pf').files[0];const push=ph=>{P.push({n,ph});saveP();$('pn').value='';$('pf').value='';rp();pl&&$('selp')&&pl()};
  if(!f)return push('');const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),s=Math.min(i.width,i.height);x.drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,128,128);push(c.toDataURL('image/jpeg',.8))};i.src=URL.createObjectURL(f)}
-function rp(){setTimeout(pvs,0);$('plist').innerHTML=P.map((p,i)=>'<div class="row">'+(p.ph?'<img class="av" src="'+p.ph+'">':'<span class="av"></span>')+'<button class="'+(sel.includes(i)?'on2':'')+'" onclick="tg('+i+');rp()">'+(sel.includes(i)?'✔ joue':'○')+'</button><b>'+p.n+'</b><label class="vl" title="Changer la photo">🖼️<input type="file" accept="image/*" hidden onchange="cp('+i+',this)"></label><label class="vl" title="Selfie">📷<input type="file" accept="image/*" capture="user" hidden onchange="cp('+i+',this)"></label><label class="vl" title="Vidéo de début de tour">🎬<input type="file" accept="video/*" hidden onchange="spv('+i+',this)"></label><label class="vl" title="Filmer maintenant">🎥<input type="file" accept="video/*" capture="user" hidden onchange="spv('+i+',this)"></label><span id="pvs'+i+'"></span><button onclick="P.splice('+i+',1);sel=[];saveP();rp();if($(\'selp\'))pl()">✕</button></div>').join('')}
+function rp(){setTimeout(pvs,0);$('plist').innerHTML=P.map((p,i)=>'<div class="row">'+(p.ph?'<img class="av" src="'+p.ph+'">':'<span class="av"></span>')+'<button class="'+(sel.includes(i)?'on2':'')+'" onclick="tg('+i+');rp()">'+(sel.includes(i)?'✔ joue':'○')+'</button><b>'+p.n+'</b><label class="vl" title="Changer la photo">🖼️<input type="file" accept="image/*" hidden onchange="cp('+i+',this)"></label><label class="vl" title="Selfie">📷<input type="file" accept="image/*" capture="user" hidden onchange="cp('+i+',this)"></label><label class="vl" title="Vidéo de début de tour">🎬<input type="file" accept="video/*" hidden onchange="spv('+i+',this)"></label><label class="vl" title="Filmer maintenant">🎥<input type="file" accept="video/*" capture="user" hidden onchange="spv('+i+',this)"></label><span id="pvs'+i+'"></span><label class="vl" title="Photo affichée 5 s au début du tour (si pas de vidéo)">🏞️<input type="file" accept="image/*" hidden onchange="spt('+i+',this)"></label><span id="pps'+i+'"></span><button onclick="P.splice('+i+',1);sel=[];saveP();rp();if($(\'selp\'))pl()">✕</button></div>').join('')}
 /* ---------- modales ---------- */
-function op(id){if(id=='ms'){$('sc').innerHTML='<option value="menu">Menu de démarrage</option>'+GAMES.filter(g=>!g.soon).map(g=>'<option value="'+g.id+'">'+g.n+'</option>').join('');$('sc').value=G?G.id:'menu'}if(id=='mp')rp();if(id=='ms')$('an').value=APP;$('thr').value=THR;$('lon').checked=LON;$('wlk').checked=WLON;$('vmd').value=VMODE;$('mth').value=MTHR;$(id).classList.add('o')}
+function op(id){if(id=='ms'){$('sc').innerHTML='<option value="menu">Menu de démarrage</option>'+GAMES.filter(g=>!g.soon).map(g=>'<option value="'+g.id+'">'+g.n+'</option>').join('');$('sc').value=G?G.id:'menu'}if(id=='mp')rp();if(id=='ms')$('an').value=APP;$('thr').value=THR;$('lon').checked=LON;$('wlk').checked=WLON;$('vmd').value=VMODE;rs();$('trn').checked=TRN;thSync();$('mth').value=MTHR;$(id).classList.add('o')}
 function cl(){document.querySelectorAll('.modal').forEach(m=>m.classList.remove('o'));ren()}
-function rs(){} 
+let BGF=(()=>{try{return JSON.parse(localStorage.bgf||'{}')}catch(e){return{}}})();
+let TH=(()=>{try{return JSON.parse(localStorage.th||'{}')}catch(e){return{}}})();
+let TRN=(()=>{try{return localStorage.trn!=='0'}catch(e){return true}})();
+const BGD={m:'cover',z:100,x:50,y:50};
+function fitBg(){const f=BGF[cur]||BGF.menu||BGD,bs=document.body.style,bv=$('bgv');
+ if(bs.backgroundImage){bs.backgroundRepeat='no-repeat';bs.backgroundSize=f.m=='contain'?'contain':f.m=='fill'?'100% 100%':f.m=='zoom'?f.z+'% auto':'cover';bs.backgroundPosition=f.x+'% '+f.y+'%'}
+ bv.style.objectFit=f.m=='contain'?'contain':f.m=='fill'?'fill':'cover';bv.style.objectPosition=f.x+'% '+f.y+'%';bv.style.transform=f.m=='zoom'?'scale('+f.z/100+')':'';bv.style.transformOrigin=f.x+'% '+f.y+'%'}
+function bgAdj(){const k=$('sc').value;BGF[k]={m:$('bgm').value,z:+$('bgz').value,x:+$('bgx').value,y:+$('bgy').value};try{localStorage.bgf=JSON.stringify(BGF)}catch(e){}if(k==cur)fitBg()}
+function rs(){const f=BGF[$('sc').value]||BGF.menu||BGD;$('bgm').value=f.m;$('bgz').value=f.z;$('bgx').value=f.x;$('bgy').value=f.y}
+function thApply(){const r=document.documentElement.style,set=(k,v)=>v?r.setProperty(k,v):r.removeProperty(k);set('--t',TH.t);set('--c',TH.c);const a=(TH.a||0)/100;r.setProperty('--p','rgba(10,14,34,'+(0.78*(1-a)).toFixed(2)+')');r.setProperty('--pn1',(0.12*(1-a)).toFixed(3));r.setProperty('--pn2',(0.03*(1-a)).toFixed(3));document.body.classList.toggle('tcol',!!TH.t)}
+function thSync(){$('tcol').value=TH.t||'#e8f6ff';$('ncol').value=TH.c||'#00f0ff';$('tra').value=TH.a||0}
+function thm(){TH={t:$('tcol').value,c:$('ncol').value,a:+$('tra').value};try{localStorage.th=JSON.stringify(TH)}catch(e){}thApply()}
+function thr0(){TH={};try{localStorage.removeItem('th')}catch(e){}thApply();thSync()}
+async function tpng(file){try{const bmp=await createImageBitmap(file);const W=Math.min(bmp.width,512),H=Math.max(1,Math.round(bmp.height*W/bmp.width));const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bmp,0,0,W,H);const id=x.getImageData(0,0,W,H),d=id.data;
+ const px=(i,j)=>{const k=(j*W+i)*4;return[d[k],d[k+1],d[k+2],d[k+3]]},cs=[px(0,0),px(W-1,0),px(0,H-1),px(W-1,H-1)];
+ if(cs.some(p=>p[3]<250))return file;
+ const bg=[0,1,2].map(i=>Math.round(cs.reduce((a,p)=>a+p[i],0)/4));
+ if(cs.some(p=>Math.abs(p[0]-bg[0])+Math.abs(p[1]-bg[1])+Math.abs(p[2]-bg[2])>60))return file;
+ const seen=new Uint8Array(W*H),st=[],near=k=>Math.abs(d[k]-bg[0])+Math.abs(d[k+1]-bg[1])+Math.abs(d[k+2]-bg[2])<=70;
+ const push=(i,j)=>{const q=j*W+i;if(!seen[q]&&near(q*4)){seen[q]=1;st.push(q)}};
+ for(let i=0;i<W;i++){push(i,0);push(i,H-1)}for(let j=0;j<H;j++){push(0,j);push(W-1,j)}
+ while(st.length){const q=st.pop(),i=q%W,j=(q-i)/W;if(i>0)push(i-1,j);if(i<W-1)push(i+1,j);if(j>0)push(i,j-1);if(j<H-1)push(i,j+1)}
+ for(let q=0;q<W*H;q++)if(seen[q])d[q*4+3]=0;
+ x.putImageData(id,0,0);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/png'))}catch(e){return file}}
+ 
 /* ---------- Bluetooth Granboard + lumières ---------- */
 window.LOG=[];let dev,chs=[],ledOn=false;
 const SVC='442f1570-8a00-9a28-cbe1-e1d4212d53eb';
@@ -476,6 +510,6 @@ async function ble(){if(!navigator.bluetooth){alert('Bluetooth Web indisponible 
    if(!manual&&!busy&&rcN<3&&document.visibilityState!='hidden'){rcN++;lg('Reconnexion automatique '+rcN+'/3…');setTimeout(()=>{if(dev&&dev.gatt&&!dev.gatt.connected&&!busy)conn()},2500)}}}
  manual=false;rcN=0;await conn()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'&&dev&&dev.gatt&&!dev.gatt.connected&&!manual&&!busy){rcN=0;lg('Retour sur la page : reconnexion…');conn()}});
-wake();$('ttl').textContent=APP;dbReady.then(()=>apply('menu'));
+thApply();wake();$('ttl').textContent=APP;dbReady.then(()=>apply('menu'));
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
