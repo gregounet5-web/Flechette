@@ -85,7 +85,7 @@ button{cursor:pointer}button:active{background:var(--c);color:#000}
 </style></head><body>
 <video id="bgv" muted loop playsinline autoplay style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;display:none;filter:brightness(.65)"></video>
 <div id="hd"><div></div><h1 id="ttl"></h1><div class="cn"><span id="bi" class="bi" onclick="ble()" title="Cible : rouge = non connectée, verte = connectée"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="47" fill="#000" fill-opacity=".55" stroke="currentColor" stroke-width="5"/><g stroke="currentColor" stroke-width="1.6" opacity=".55"><line x1="50" y1="3" x2="50" y2="97" transform="rotate(9 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(27 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(45 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(63 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(81 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(99 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(117 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(135 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(153 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(171 50 50)"/></g><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="24" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="12" fill="currentColor" fill-opacity=".35"/><circle cx="50" cy="50" r="5" fill="currentColor"/></svg></span><button onclick="ble()" id="bb" class="sm">◉ Connecter la cible</button></div></div>
-<div id="ver" style="text-align:center;font-size:11px;opacity:.6">version 38</div>
+<div id="ver" style="text-align:center;font-size:11px;opacity:.6">version 39</div>
 
 <div class="bar" id="tb" style="display:none">
 <button onclick="home()">⌂ Menu</button><button onclick="games()">🎮 Jeux</button>
@@ -127,6 +127,8 @@ button{cursor:pointer}button:active{background:var(--c);color:#000}
 <div class="row"><label>Son raté</label><input type="file" accept="audio/*" onchange="sv('fx0',this)"><button onclick="dl('fx0')">✕</button></div>
 <div class="row"><label>Son victoire</label><input type="file" accept="audio/*" onchange="sv('wn',this)"><button onclick="dl('wn')">✕</button><button onclick="tw()">▶ Test</button></div>
 <div class="row"><label>Vidéo victoire</label><input type="file" accept="video/*" onchange="sv('wv',this)"><button onclick="dl('wv')">✕</button><button onclick="tv('wv')">▶ Test</button></div>
+<div class="row"><label>Son bust</label><input type="file" accept="audio/*" onchange="sv('bs',this)"><button onclick="dl('bs')">✕</button><button onclick="tsnd('bs')">▶ Test</button></div>
+<div class="row"><label>Vidéo bust</label><input type="file" accept="video/*" onchange="sv('bv',this)"><button onclick="dl('bv')">✕</button><button onclick="tv('bv')">▶ Test</button></div>
 <div class="row"><label>Vidéo gros score</label><input type="file" accept="video/*" onchange="sv('vd',this)"><button onclick="dl('vd')">✕</button><button onclick="tv()">▶ Test</button></div>
 <div class="row"><label>Seuil (pts)</label><input type="number" id="thr" value="100" style="width:90px" oninput="THR=+this.value||100;try{localStorage.thr=THR}catch(e){}"><small>points sur un tour</small></div>
 <div class="row"><label>Vidéo ratés</label><input type="file" accept="video/*" onchange="sv('vm',this)"><button onclick="dl('vm')">✕</button><button onclick="tv('vm')">▶ Test</button></div>
@@ -281,7 +283,7 @@ function next(){const g=G.g;G.hold=0;{const t=G.st[G.cur];if(t.tp>t.b)t.b=t.tp;i
  G.d=0;G.cur++;if(G.cur>=G.ps.length){G.cur=0;G.rd++;if(G.R&&G.rd>G.R)finish()}{let z=0;while(G.S[G.cur].dead&&z++<G.ps.length){G.cur++;if(G.cur>=G.ps.length){G.cur=0;G.rd++}}}if(!G.over&&g.ts)g.ts(G.S[G.cur]);ledT();turnVid()}
 function finish(){G.over=1;let b=-1;G.S.forEach((s,i)=>{if(s.dead)return;if(b<0||(G.g.low?s.p<G.S[b].p:s.p>G.S[b].p))b=i});G.win=b<0?0:b}
 function und(){if(G&&G.h.length){const o=JSON.parse(G.h.pop());G.S=o.S;G.st=o.st;G.tr=o.tr;G.last=o.last;G.top=o.top;G.tt=o.tt;G.vp=0;G.cur=o.cur;G.d=o.d;G.rd=o.rd;G.win=o.win;G.over=0;draw()}}
-function flash(t){if(t=='BUST')ledBk([255,0,0]);if(t=='VICTOIRE')ledBk([0,255,0]);const p=$('pop');p.textContent=t;p.className='pop';void p.offsetWidth;p.className='pop s';clearTimeout(window._pt);window._pt=setTimeout(()=>{p.className='pop'},1000)}
+function flash(t){if(t=='BUST'||t=='ÉLIMINÉ (plus de 100)')bustFx();if(t=='BUST')ledBk([255,0,0]);if(t=='VICTOIRE')ledBk([0,255,0]);const p=$('pop');p.textContent=t;p.className='pop';void p.offsetWidth;p.className='pop s';clearTimeout(window._pt);window._pt=setTimeout(()=>{p.className='pop'},1000)}
 let mul=1;
 function draw(){const g=G.g,t=g.tgt?g.tgt(G.S[G.cur],rmap(g,G.rd)):'';
  let h='<div class="gm"><div class="gl"><div class="pl">'+G.ps.map((p,i)=>'<div class="pc '+(i==G.cur?'on':'')+'">'+(p.ph?'<img src="'+p.ph+'">':'<span class="av"></span>')+'<div>'+p.n+' <span onclick="stats()" style="cursor:pointer">📊</span></div><div class="sc">'+g.score(G.S[i])+'</div></div>').join('')+'</div>';
@@ -320,6 +322,8 @@ async function tv(k){const b=await asset($('sc').value,k||'vd');if(b)showVid(b)}
 function vjingle(){[660,880,1320].forEach((f,i)=>setTimeout(()=>beep(f,.2),i*180))}
 async function playSnd(sc,k){const b=await asset(sc,k);if(!b)return false;const a=new Audio(URL.createObjectURL(b));a.volume=FXV;a.play().catch(()=>{});return true}
 async function tw(){if(!await playSnd($('sc').value,'wn'))vjingle()}
+async function tsnd(k){await playSnd($('sc').value,k)}
+async function bustFx(){if(!G)return;const id=G.id;await playSnd(id,'bs');const b=await asset(id,'bv');if(b)showVid(b)}
 async function victory(){if(!G)return;const id=G.id;if(!await playSnd(id,'wn'))vjingle();const b=await asset(id,'wv');if(b)showVid(b)}
 async function playMiss(){const b=await asset(G.id,'vm');if(b)showVid(b)}
 let VQ=[];
