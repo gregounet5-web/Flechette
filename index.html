@@ -92,7 +92,7 @@ button{cursor:pointer}button:active{background:var(--c);color:#000}
 </style></head><body>
 <video id="bgv" muted loop playsinline autoplay style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;display:none;filter:brightness(.65)"></video>
 <div id="hd"><div></div><h1 id="ttl"></h1><div class="cn"><span id="bi" class="bi" onclick="ble()" title="Cible : rouge = non connectée, verte = connectée"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="47" fill="#000" fill-opacity=".55" stroke="currentColor" stroke-width="5"/><g stroke="currentColor" stroke-width="1.6" opacity=".55"><line x1="50" y1="3" x2="50" y2="97" transform="rotate(9 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(27 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(45 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(63 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(81 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(99 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(117 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(135 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(153 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(171 50 50)"/></g><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="24" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="12" fill="currentColor" fill-opacity=".35"/><circle cx="50" cy="50" r="5" fill="currentColor"/></svg></span><button onclick="ble()" id="bb" class="sm">◉ Connecter la cible</button></div></div>
-<div id="ver" style="text-align:center;font-size:11px;opacity:.6">version 47</div>
+<div id="ver" style="text-align:center;font-size:11px;opacity:.6">version 48</div>
 
 <div class="bar" id="tb" style="display:none">
 <button onclick="home()">⌂ Menu</button><button onclick="games()">🎮 Jeux</button>
@@ -159,8 +159,9 @@ const SEG=[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
 let db;const q=(m,f)=>new Promise(r=>{try{const t=db.transaction('a',m).objectStore('a'),x=f(t);x.onsuccess=()=>r(x.result);x.onerror=()=>r()}catch(e){r()}});
 const dbReady=new Promise(r=>{try{const o=indexedDB.open('nexus',1);o.onupgradeneeded=()=>o.result.createObjectStore('a');o.onsuccess=()=>{db=o.result;r()};o.onerror=()=>r()}catch(e){r()}});
 const get=k=>MEM[k]?Promise.resolve(MEM[k]):(db?q('readonly',s=>s.get(k)):Promise.resolve());
-async function sv(k,inp){let f=inp.files[0];if(!f)return;if(k=='ic'&&TRN)f=await tpng(f);MEM[$('sc').value+':'+k]=f;await q('readwrite',s=>s.put(f,$('sc').value+':'+k));apply(cur)}
-async function dl(k){delete MEM[$('sc').value+':'+k];await q('readwrite',s=>s.delete($('sc').value+':'+k));apply(cur)}
+async function sv(k,inp){let f=inp.files[0];if(!f)return;if(k=='ic'&&TRN)f=await tpng(f);if(!f.name)f=new File([f],inp.files[0].name,{type:f.type});MEM[$('sc').value+':'+k]=f;await q('readwrite',s=>s.put(f,$('sc').value+':'+k));apply(cur);fnames()}
+async function dl(k){delete MEM[$('sc').value+':'+k];await q('readwrite',s=>s.delete($('sc').value+':'+k));apply(cur);fnames()}
+async function fnames(){const sc=$('sc').value;for(const i of document.querySelectorAll('#st input[type=file],input[type=file][onchange^="sv("]')){const m=(i.getAttribute('onchange')||'').match(/^sv\('(\w+)'/);if(!m)continue;let sp=i.nextElementSibling;if(!sp||!sp.classList.contains('fn')){sp=document.createElement('small');sp.className='fn';i.after(sp)}const b=await get(sc+':'+m[1]);let t='';if(b)t='✔ '+(b.name||'fichier choisi');else if(sc!=='menu'&&await get('menu:'+m[1]))t='↳ celui du menu';sp.textContent=t;sp.style.cssText='display:block;color:#7f7;font-size:11px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap'}}
 let P=[];try{P=JSON.parse(localStorage.pl||'[]')}catch(e){}
 const nid=()=>'p'+Math.random().toString(36).slice(2,9);P.forEach(p=>{if(!p.id)p.id=nid()});
 const saveP=()=>{try{localStorage.pl=JSON.stringify(P)}catch(e){}};
@@ -173,7 +174,7 @@ const lv=k=>{try{const v=parseFloat(localStorage[k]);return v>=0&&v<=1?v:null}ca
 function beep(f,d=.12){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=f;g.gain.value=.1*FXV;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);BEO=o}catch(e){}}
 let FX={};
 let FXC=null,BEO=null;
-function stopFx(){try{if(FXC){FXC.pause();FXC.currentTime=0}}catch(e){}FXC=null;try{if(BEO)BEO.stop()}catch(e){}BEO=null}
+function stopFx(){try{if(BUA){BUA.pause();BUA=null}}catch(e){}try{if(FXC){FXC.pause();FXC.currentTime=0}}catch(e){}FXC=null;try{if(BEO)BEO.stop()}catch(e){}BEO=null}
 function sfx(f){const k={880:3,660:2,440:1,150:0,B:'b',D:'d'}[f],u=FX[k]||(k=='b'?FX[1]:k=='d'?FX[2]:null)||FX.g;if(u){stopFx();const a=new Audio(u);a.volume=FXV;FXC=a;a.play().catch(()=>{})}else{stopFx();beep(typeof f=='number'?f:(f=='D'?660:440))}}
 /* ---------- application des réglages ---------- */
 let cur='menu';
@@ -376,7 +377,8 @@ async function playSndA(sc,k){const b=await asset(sc,k);if(!b)return null;const 
 async function playSnd(sc,k){return !!(await playSndA(sc,k))}
 async function tw(){if(!await playSnd($('sc').value,'wn'))vjingle()}
 async function tsnd(k){await playSnd($('sc').value,k)}
-async function bustFx(){if(!G)return;const id=G.id;await playSnd(id,'bs');const b=await asset(id,'bv');if(b)showVid(b)}
+let BUA=null;
+async function bustFx(){if(!G)return;const id=G.id;try{if(BUA){BUA.pause();BUA=null}}catch(e){}stopFx();const a=await playSndA(id,'bs');BUA=a;if(!a){[300,220,150].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*170))}const b=await asset(id,'bv');if(b)showVid(b)}
 function musicBack(){if(A.getAttribute('src'))A.play().catch(()=>{})}
 async function victory(){if(!G)return;const id=G.id,a=await playSndA(id,'wn'),b=await asset(id,'wv');
  if(!a)vjingle();if(!a&&!b)return;
@@ -501,7 +503,7 @@ async function readNhd(f){const m=String.fromCharCode(...new Uint8Array(await ab
 function impPick(inp){const f=inp.files[0];inp.value='';if(!f)return;readNhd(f).then(({head,off})=>{window._imp={f,head,off};const mo=(head.idb.reduce((a,x)=>a+x.n,0)/1048576).toFixed(1);mxShow('<h3>📥 Importer</h3><p>Dans ce fichier : '+Object.keys(head.ls).length+' réglages et '+head.idb.length+' fichiers ('+mo+' Mo).</p><p>Les réglages de cet appareil qui portent les mêmes noms seront remplacés.</p><div class="row"><button onclick="impGo()">✔ Importer</button><button onclick="cl()">Annuler</button></div>')}).catch(e=>mxShow('<h3>Fichier illisible</h3><p>'+e.message+'</p><button onclick="cl()">Fermer</button>'))}
 async function impGo(){const{f,head,off}=window._imp;mxShow('<p>Import en cours… ne ferme pas la page.</p>');for(const k in head.ls){if(NHK.includes(k)){try{localStorage.setItem(k,head.ls[k])}catch(e){}}}let o=off;for(const it of head.idb){const b=f.slice(o,o+it.n,it.t||'');o+=it.n;MEM[it.k]=b;await q('readwrite',s=>s.put(b,it.k))}mxShow('<h3>✔ Importé</h3><p>L’application se recharge…</p>');setTimeout(()=>location.reload(),900)}
 function setGN(v){const k=$('sc').value;if(k=='menu')return;v=v.trim();if(v)GN[k]=v;else delete GN[k];try{localStorage.gn=JSON.stringify(GN)}catch(e){}}
-function rs(){$('gnm').value=GN[$('sc').value]||'';$('gnm').disabled=$('sc').value=='menu';const f=BGF[$('sc').value]||BGF.menu||BGD;$('bgm').value=f.m;$('bgz').value=f.z;$('bgx').value=f.x;$('bgy').value=f.y}
+function rs(){fnames();$('gnm').value=GN[$('sc').value]||'';$('gnm').disabled=$('sc').value=='menu';const f=BGF[$('sc').value]||BGF.menu||BGD;$('bgm').value=f.m;$('bgz').value=f.z;$('bgx').value=f.x;$('bgy').value=f.y}
 function thApply(){const r=document.documentElement.style,set=(k,v)=>v?r.setProperty(k,v):r.removeProperty(k);set('--t',TH.t);set('--c',TH.c);const a=(TH.a||0)/100;r.setProperty('--p','rgba(10,14,34,'+(0.78*(1-a)).toFixed(2)+')');r.setProperty('--pn1',(0.12*(1-a)).toFixed(3));r.setProperty('--pn2',(0.03*(1-a)).toFixed(3));document.body.classList.toggle('tcol',!!TH.t)}
 function thSync(){$('tcol').value=TH.t||'#e8f6ff';$('ncol').value=TH.c||'#00f0ff';$('tra').value=TH.a||0}
 function thm(){TH={t:$('tcol').value,c:$('ncol').value,a:+$('tra').value};try{localStorage.th=JSON.stringify(TH)}catch(e){}thApply()}
