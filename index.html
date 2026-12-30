@@ -90,10 +90,24 @@ button{cursor:pointer}button:active{background:var(--c);color:#000}
  .card{padding:8px 6px}.card .ic{font-size:38px;height:46px}.card .ic img{height:46px;width:46px}.gh{margin:10px 0 4px}
 }
 #bbc{display:block;margin:6px auto;width:min(100%,calc(62vh * 16 / 9));aspect-ratio:16/9;border:2px solid var(--c);border-radius:14px;box-shadow:0 0 18px rgba(0,240,255,.35)}.bbw{overflow-x:auto;margin:8px auto;max-width:1100px}.bbt{width:100%;border-collapse:collapse;background:linear-gradient(#0d4a29,#052613);border:3px solid #d9c58a;box-shadow:0 0 22px rgba(255,225,74,.28),inset 0 0 30px #0008;text-shadow:0 0 8px currentColor;font:700 clamp(14px,2.1vw,26px) ui-monospace,Consolas,monospace;color:#fff}.bbt td,.bbt th{border:1px solid #d9c58a55;padding:4px 6px;text-align:center;min-width:1.5em}.bbt th{color:#d9c58a;font-size:.75em}.bbt .n{text-align:left;white-space:nowrap;max-width:9em;overflow:hidden;text-overflow:ellipsis}.bbt .n img{width:1.5em;height:1.5em;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}.bbt .r{background:#0006;color:#ffe14a}.bbt tr.on .n{color:#ffe14a}.bbt td.on,.bbt th.on{background:#ffe14a;color:#07351c}@media(max-width:640px){#bbc{aspect-ratio:5/4}.bbt td,.bbt th{padding:3px 2px;min-width:1.1em}.bbt .n{max-width:5.5em}}
-.trg{display:inline-block;background:#ffe14a;color:#14102a;font-weight:900;border-radius:999px;padding:3px 14px;margin-right:4px;box-shadow:0 0 12px rgba(255,225,74,.55)}</style></head><body>
+.trg{display:inline-block;background:#ffe14a;color:#14102a;font-weight:900;border-radius:999px;padding:3px 14px;margin-right:4px;box-shadow:0 0 12px rgba(255,225,74,.55)}</style></head><body><script>
+/* page affichée sur la télé (adresse ?tele) : elle reçoit l'image et le son de l'appli */
+if(location.search=='?tele'){window.stop();document.title='NOHATE DARTS';
+ document.body.innerHTML='<style>html,body{margin:0;height:100%;background:#05070c;overflow:hidden}#tl{position:fixed;inset:0;display:grid;place-content:center;text-align:center;color:#eef3f9;font:600 4vh/1.5 system-ui,sans-serif}#tl b{font-size:9vh;letter-spacing:.04em}#tv{position:fixed;inset:0;width:100%;height:100%;object-fit:contain}</style><div id="tl"><b>NOHATE DARTS</b><span>Télé connectée. Continue sur ton ordinateur.</span></div><video id="tv" autoplay playsinline hidden></video>';
+ (()=>{const v=document.getElementById('tv');let pc=null,son=false;try{son=new AudioContext().state=='running'}catch(e){}
+ const go=c=>{const dire=o=>{try{c.send(JSON.stringify(o))}catch(e){}};
+  c.onmessage=async e=>{const m=JSON.parse(e.data);if(m.fin){if(pc)pc.close();pc=null;v.hidden=true;v.srcObject=null;return}
+   if(!m.sdp)return;try{if(pc)pc.close();pc=new RTCPeerConnection();
+    pc.ontrack=t=>{if(v.srcObject!==t.streams[0]){v.srcObject=t.streams[0];v.hidden=false;v.play().catch(()=>{v.muted=true;v.play().catch(()=>{})})}};
+    await pc.setRemoteDescription(m.sdp);await pc.setLocalDescription(await pc.createAnswer());
+    if(pc.iceGatheringState!='complete')await new Promise(r=>{pc.onicegatheringstatechange=()=>pc&&pc.iceGatheringState=='complete'&&r();setTimeout(r,3000)});
+    dire({sdp:pc.localDescription})}catch(x){dire({err:x.message})}};
+  if(c.state=='connected')dire({pret:1,son});else c.onconnect=()=>dire({pret:1,son})};
+ const r=navigator.presentation&&navigator.presentation.receiver;if(r)r.connectionList.then(l=>{l.connections.forEach(go);l.onconnectionavailable=e=>go(e.connection)})})()}
+</script>
 <video id="bgv" muted loop playsinline autoplay style="position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;display:none;filter:brightness(.65)"></video>
-<div id="hd"><div></div><h1 id="ttl"></h1><div class="cn"><span id="bi" class="bi" onclick="ble()" title="Cible : rouge = non connectée, verte = connectée"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="47" fill="#000" fill-opacity=".55" stroke="currentColor" stroke-width="5"/><g stroke="currentColor" stroke-width="1.6" opacity=".55"><line x1="50" y1="3" x2="50" y2="97" transform="rotate(9 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(27 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(45 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(63 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(81 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(99 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(117 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(135 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(153 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(171 50 50)"/></g><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="24" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="12" fill="currentColor" fill-opacity=".35"/><circle cx="50" cy="50" r="5" fill="currentColor"/></svg></span><button onclick="ble()" id="bb" class="sm">Connecter la cible</button></div></div>
-<div id="ver" style="text-align:center;font-size:11px;opacity:.6">version 69</div>
+<div id="hd"><div></div><h1 id="ttl"></h1><div class="hdr"><button id="cbt" class="nc" onclick="caster()" title="Afficher la partie sur la télé"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6.500A1.500 1.500 0 0 1 4.500 5h15A1.500 1.500 0 0 1 21 6.500v11a1.500 1.500 0 0 1-1.500 1.500H14"/><path class="k w" d="M3 15.500A3.500 3.500 0 0 1 6.500 19"/><path class="k w w2" d="M3 11.500a7.500 7.500 0 0 1 7.500 7.500"/><circle class="f" cx="3.600" cy="18.600" r="1.300"/></svg><span>Caster</span></button><div class="cn"><span id="bi" class="bi" onclick="ble()" title="Cible : rouge = non connectée, verte = connectée"><svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="50" r="47" fill="#000" fill-opacity=".55" stroke="currentColor" stroke-width="5"/><g stroke="currentColor" stroke-width="1.6" opacity=".55"><line x1="50" y1="3" x2="50" y2="97" transform="rotate(9 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(27 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(45 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(63 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(81 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(99 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(117 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(135 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(153 50 50)"/><line x1="50" y1="3" x2="50" y2="97" transform="rotate(171 50 50)"/></g><circle cx="50" cy="50" r="36" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="24" fill="none" stroke="currentColor" stroke-width="4"/><circle cx="50" cy="50" r="12" fill="currentColor" fill-opacity=".35"/><circle cx="50" cy="50" r="5" fill="currentColor"/></svg></span><button onclick="ble()" id="bb" class="sm">Connecter la cible</button></div></div></div>
+<div id="ver" style="text-align:center;font-size:11px;opacity:.6">version 70</div>
 
 <style>
 #tb{flex-wrap:nowrap;gap:2px;max-width:820px;margin:8px auto;padding:5px;border-radius:18px;background:linear-gradient(#1b2230e0,#0b0f18e6);box-shadow:inset 0 1px 0 #ffffff24,inset 0 0 0 1px #ffffff12,0 8px 24px #0009;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
@@ -325,6 +339,20 @@ td.t,td.r{font-size:1.35em!important;font-weight:800}
 @media(max-height:600px) and (orientation:landscape){.jjc .pct{position:absolute;right:5px;top:5px;font-size:11px;padding:0 5px;margin:0}.ckp .pct{font-size:10.5px;padding:0 4px;margin:0}}
 @media(max-width:640px){.mg:has(.fi) .ckk{height:25px!important}.mg:has(.fi) .ckm{height:21px!important}.ckp img,.ckp .av{width:34px!important;height:34px!important}.ckp,.ckp.on{padding:3px 2px}.ckp b,.ckp.on b{font-size:32px!important}}
 @media(max-height:600px) and (orientation:landscape){.mg:has(.fi) .ckk{height:18px!important;font-size:13px}.mg:has(.fi) .ckm{height:15px!important}}
+/* caster sur la télé */
+.nc{--k:#35e0d0}.nc .w{animation:nSon 2s ease-in-out infinite}.nc .w2{animation-delay:.3s}
+#hd .hdr{display:flex;align-items:center;justify-content:flex-end;gap:8px;justify-self:end}
+#hd #cbt{flex:none;display:flex;align-items:center;gap:7px;min-height:44px;padding:0 15px 0 12px;border:0;border-radius:24px;background:linear-gradient(#1b2230e0,#0b0f18e6);box-shadow:inset 0 1px 0 #ffffff24,0 6px 20px #0008,0 0 0 1px color-mix(in srgb,var(--k) 45%,transparent);color:#eef3f9;font:600 14px system-ui,"Segoe UI",sans-serif;white-space:nowrap;cursor:pointer}
+#cbt svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}#cbt .k{stroke:var(--k)}#cbt .f{fill:var(--k);stroke:none}
+#hd #cbt.on{background:var(--k);color:#04121a}#hd #cbt.on .k{stroke:#04121a}#hd #cbt.on .f{fill:#04121a}
+#hd #cbt:active{transform:scale(.97)}#hd #cbt:focus-visible{outline:2px solid var(--k);outline-offset:2px}@media(hover:hover){#hd #cbt:not(.on):hover{background:linear-gradient(#283245e6,#141a27e6)}}
+@media(max-width:640px){#hd .hdr{order:-1;justify-self:center}}@media(max-height:480px){#hd #cbt{min-height:36px;font-size:13px}#cbt svg{width:21px;height:21px}}@media(prefers-reduced-motion:reduce){#cbt .w{animation:none}}
+.cae{display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;background:color-mix(in srgb,#35e0d0 13%,#1a212e)}.cae.on{background:color-mix(in srgb,#2fbf71 24%,#1a212e)}
+.cae>div{flex:1;min-width:0}.cae b{display:block;font-size:17px}.cae small{color:#b8c3d1;font-size:13.5px}.cae button{flex:none}
+.cam{margin:10px 0 0;padding:11px 14px;border-radius:12px;background:#3a2c12;color:#ffdf9a}
+.cal{list-style:none;counter-reset:n;margin:0;padding:2px 14px;border-radius:16px;background:#1a212e}.cal li{counter-increment:n;position:relative;padding:12px 0 12px 42px;font-size:15.5px;line-height:1.45}.cal li+li{border-top:1px solid #ffffff12}
+.cal li::before{content:counter(n);position:absolute;left:0;top:10px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#35e0d0;color:#04121a;font-weight:800;font-size:14px}
+@media(max-width:640px){.cae{flex-direction:column;align-items:stretch}}
 /* bouton de connexion à la cible */
 #hd .cn{--e:#ff4d4d;justify-self:end;gap:0;border-radius:24px;background:linear-gradient(#1b2230e0,#0b0f18e6);box-shadow:inset 0 1px 0 #ffffff24,0 6px 20px #0008,0 0 0 1px color-mix(in srgb,var(--e) 45%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:box-shadow .3s}
 #hd .cn:has(.bi.on){--e:#2fdc78}#hd .cn.att{--e:#ffc531}
@@ -338,7 +366,7 @@ td.t,td.r{font-size:1.35em!important;font-weight:800}
 @media(prefers-reduced-motion:reduce){#hd .bi::before,#hd .bi::after,#hd .bi svg{animation:none!important}}
 .fp .box{max-width:520px;padding-top:18px}.fp h3{margin:0 0 8px;font-size:22px}.fp .row{gap:8px;margin:10px 0}.fp button[disabled]{opacity:.35}
 @media(max-width:640px){.fp .box{padding-top:18px}}
-</style><div class="modal fe" id="ml"><div class="box"><div class="feh nb"><span class="fei" data-i="nb"></span><h3>Log Bluetooth</h3><button class="fex" onclick="cl()" aria-label="Fermer">✕</button></div>
+</style><div class="modal fe" id="mca"><div class="box" style="max-width:560px"><div class="feh nc"><span class="fei"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V6.500A1.500 1.500 0 0 1 4.500 5h15A1.500 1.500 0 0 1 21 6.500v11a1.500 1.500 0 0 1-1.500 1.500H14"/><path class="k w" d="M3 15.500A3.500 3.500 0 0 1 6.500 19"/><path class="k w w2" d="M3 11.500a7.500 7.500 0 0 1 7.500 7.500"/><circle class="f" cx="3.600" cy="18.600" r="1.300"/></svg></span><h3>Caster</h3><button class="fex" onclick="cl()" aria-label="Fermer">✕</button></div><div id="cab"></div></div></div><div class="modal fe" id="ml"><div class="box"><div class="feh nb"><span class="fei" data-i="nb"></span><h3>Log Bluetooth</h3><button class="fex" onclick="cl()" aria-label="Fermer">✕</button></div>
 <div class="bl"><div class="li"><div class="etb" id="etb"><i></i><span></span></div><button class="pri" onclick="ble()">Connecter</button></div></div>
 <p class="gr2">Messages reçus de la cible</p><textarea id="lt" aria-label="Messages Bluetooth"></textarea>
 <div class="pie"><button onclick="cpl();this.textContent='Copié ✓';setTimeout(()=>this.textContent='Copier',1500)">Copier</button><button onclick="LOG.length=0;$('lt').value=''">Vider</button></div>
@@ -1419,6 +1447,41 @@ function setFX(v){FXV=+v;try{localStorage.fxv=FXV}catch(e){}vSync()}
 function vMut(){$('tb').classList.toggle('mut',!(MV>0)&&!(FXV>0))}
 function vSync(){vMut();vTxt();if($('phs'))$('phs').value=PHS;[['vol','vol2',MV],['vfx','vfx2',FXV]].forEach(([a,b,v])=>{if($(a))$(a).value=v;if($(b))$(b).value=v})}
 function vtest(){sfx(880);setTimeout(()=>sfx(660),250);setTimeout(()=>sfx(440),500)}
+/* ---------- caster sur la télé ---------- */
+let CAC=null,CAS=null,CAP=null,CAE='',CAM='',CAO=false;
+const caD=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1)?'ios':/Android/.test(navigator.userAgent)?'and':'pc';
+const caOk=()=>caD()=='pc'&&!!window.PresentationRequest&&!!window.RTCPeerConnection&&!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia);
+const caL=(t,l)=>'<p class="gr2">'+t+'</p><ol class="cal">'+l.map(x=>'<li>'+x+'</li>').join('')+'</ol>';
+const CAG={and:()=>caL('Depuis ton téléphone Android',['Mets la télé et le téléphone sur le même Wi-Fi.','Fais glisser le haut de l’écran vers le bas, deux fois.','Touche <b>Smart View</b> (Samsung), <b>Caster</b> ou <b>Diffuser l’écran</b>.','Choisis ta télé, puis reviens dans l’appli.']),
+ ios:()=>caL('Depuis ton iPhone ou ton iPad',['Mets l’appareil et la télé sur le même Wi-Fi. La télé doit être compatible AirPlay.','Ouvre le centre de contrôle.','Touche <b>Recopie de l’écran</b>.','Choisis ta télé, puis reviens dans l’appli.']),
+ pc:()=>caL(caOk()?'Si le bouton ne marche pas':'Depuis ton ordinateur',['Ouvre l’appli dans Chrome, sur le même Wi-Fi que la télé.','Clique sur le menu <b>⋮</b> en haut à droite de Chrome.','Clique sur <b>Caster…</b>, parfois rangé dans « Caster, enregistrer et partager ».','Choisis ta télé.'])};
+function caV(){const b=$('cab'),on=CAE=='on';$('cbt').classList.toggle('on',on);$('cbt').lastElementChild.textContent=on?'Sur la télé':'Caster';let h='';
+ if(caOk()){const T={'':['Affiche la partie sur ta télé','Avec les vidéos et les sons',['pri','caGo()','Choisir ma télé']],att:['Connexion à la télé…','Cela peut prendre quelques secondes',['','caStop()','Annuler']],pret:['Télé connectée','Il reste à envoyer l’image : accepte le partage de cet onglet',['pri','caImg()','Envoyer l’image']],on:['La partie est sur la télé','Garde cet onglet ouvert pendant la partie',['sup','caStop()','Arrêter']]}[CAE];
+  h='<div class="cae'+(on?' on':'')+'"><div><b>'+T[0]+'</b><small>'+T[1]+'</small></div><button class="'+T[2][0]+'" onclick="'+T[2][1]+'">'+T[2][2]+'</button></div>'}
+ if(CAM)h+='<p class="cam" role="status">'+CAM+'</p>';
+ if(!on)h+=CAG[caD()]();
+ if(document.fullscreenEnabled)h+='<div class="bl" style="margin-top:14px"><div class="li"><div><b>Plein écran</b><small>Cache les barres du navigateur, plus lisible sur la télé</small></div><button onclick="caFs()">'+(document.fullscreenElement?'Quitter':'Activer')+'</button></div></div>';
+ b.innerHTML=h}
+function caster(){CAM='';caV();op('mca')}
+async function caFs(){try{if(document.fullscreenElement)await document.exitFullscreen();else{await document.documentElement.requestFullscreen();if(caD()!='pc'&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{});cl()}}catch(e){CAM='Le plein écran n’est pas possible ici.'}caV()}
+document.addEventListener('fullscreenchange',caV);
+function caFin(m){const c=CAC,s=CAS,p=CAP;CAC=CAS=CAP=null;CAE='';CAM=m||'';if(s)s.getTracks().forEach(t=>{t.onended=null;t.stop()});if(p)p.close();if(c){try{c.send('{"fin":1}')}catch(e){}try{c.terminate()}catch(e){}}caV()}
+function caStop(){caFin()}
+async function caGo(){CAM='';let c;try{c=await new PresentationRequest([location.origin+location.pathname+'?tele']).start()}catch(e){CAM=e.name=='NotFoundError'?'Aucune télé trouvée. Vérifie qu’elle est allumée et sur le même Wi-Fi que l’ordinateur.':e.name=='NotAllowedError'||e.name=='AbortError'?'Aucune télé choisie.':'La télé n’a pas répondu. Essaie avec le menu de Chrome, ci-dessous.';lg('Caster : '+e.name+' '+e.message);caV();return}
+ CAC=c;CAE='att';caV();
+ const perdu=()=>{if(CAC===c){CAC=null;caFin('La télé s’est déconnectée.')}};c.onclose=c.onterminate=perdu;
+ setTimeout(()=>{if(CAC===c&&CAE=='att')caFin('La télé n’a pas répondu. Essaie avec le menu de Chrome, ci-dessous.')},30000);
+ c.onmessage=async e=>{if(CAC!==c)return;const m=JSON.parse(e.data);
+  if(m.pret&&CAE=='att'){CAO=!!m.son;CAE='pret';caV()}
+  if(m.sdp&&CAP)CAP.setRemoteDescription(m.sdp).catch(x=>caFin('L’image n’est pas passée. Essaie avec le menu de Chrome, ci-dessous.'));
+  if(m.err)caFin('L’image n’est pas passée. Essaie avec le menu de Chrome, ci-dessous.')}}
+async function caImg(){CAM='';const c=CAC;let s;try{s=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30,width:{max:1920},height:{max:1080}},audio:{suppressLocalAudioPlayback:CAO,echoCancellation:false,noiseSuppression:false,autoGainControl:false},preferCurrentTab:true,selfBrowserSurface:'include'})}catch(e){if(CAC===c){CAM='Le partage n’a pas été accepté. Appuie encore sur « Envoyer l’image ».';caV()}return}
+ if(!c||CAC!==c){s.getTracks().forEach(t=>t.stop());return}
+ CAS=s;s.getVideoTracks()[0].onended=()=>caFin('Le partage est arrêté.');
+ const p=CAP=new RTCPeerConnection();s.getTracks().forEach(t=>p.addTrack(t,s));
+ p.onconnectionstatechange=()=>{if(CAP!==p)return;if(p.connectionState=='connected'){CAE='on';caV();if($('mca').classList.contains('o'))cl()}if(p.connectionState=='failed')caFin('L’image n’est pas passée. Essaie avec le menu de Chrome, ci-dessous.')};
+ try{await p.setLocalDescription(await p.createOffer());if(p.iceGatheringState!='complete')await new Promise(r=>{p.onicegatheringstatechange=()=>p.iceGatheringState=='complete'&&r();setTimeout(r,3000)});
+  if(CAP===p)c.send(JSON.stringify({sdp:p.localDescription}))}catch(e){lg('Caster : '+e.message);if(CAP===p)caFin('L’image n’est pas passée. Essaie avec le menu de Chrome, ci-dessous.')}}
 /* ---- sauvegarde / transfert vers un autre appareil ---- */
 const NHK=['app','bgf','btnm','dout','fxv','gn','hubo','lay','lon','mth','mv','pl','rn','tch','teams','th','thr','trn','trs','vmode','wl','xs','phs'];
 const abuf=b=>b.arrayBuffer?b.arrayBuffer():new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsArrayBuffer(b)});
